@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6C5CE7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="تحدي الأختين">
+<meta name="description" content="لعبة مذاكرة للصف الثالث والسادس الابتدائي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>تحدي الأختين</title>
+<style>
+/* Study game, single file build. Styles for the standalone app shell. */
+* { -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+    background: linear-gradient(180deg, #EFEBFF 0%, #FFF6F0 40%, #EAF9F1 100%);
+    min-height: 100vh;
+    color: #24324c;
+    font-family: "Cairo", "Tajawal", "Noto Kufi Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+}
+.wrap { max-width: 620px; margin: 0 auto; padding: 14px 12px 30px; }
+.page-head { text-align: center; margin-bottom: 12px; }
+.page-title { margin: 0; font-size: 27px; font-weight: 800; color: #3A2C7A; }
+.page-sub { margin: 2px 0 0; font-size: 14px; color: #6C7392; }
+.page-foot { margin: 16px 0 0; text-align: center; font-size: 12px; color: #7B849B; }
+.sg-app { text-align: right; }
+
+/* ---------- hero ---------- */
+.sg-hero {
+    background: linear-gradient(140deg, #6C5CE7 0%, #8F7BFF 45%, #FF7AA2 100%);
+    border-radius: 24px;
+    padding: 20px 18px;
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(108, 92, 231, 0.28);
+    position: relative;
+    overflow: hidden;
+}
+.sg-hero-title { margin: 8px 0 6px; font-size: 24px; font-weight: 800; }
+.sg-hero-sub { margin: 0; font-size: 15px; opacity: 0.95; }
+
+/* ---------- players ---------- */
+.sg-players { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 14px 0; }
+.sg-player {
+    background: #fff;
+    border: 3px solid #E6E3FF;
+    border-radius: 22px;
+    padding: 14px 12px 12px;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(36, 50, 76, 0.06);
+}
+.sg-player-g3 { background: linear-gradient(180deg, #FFF6E4 0%, #fff 70%); border-color: #FFD98A; }
+.sg-player-g6 { background: linear-gradient(180deg, #EAF6FF 0%, #fff 70%); border-color: #A9D6FF; }
+.sg-player-avatar { font-size: 42px; line-height: 1; animation: sg-bob 2.8s ease-in-out infinite; }
+.sg-name {
+    display: block;
+    width: 100%;
+    margin: 6px 0 2px;
+    padding: 4px 6px;
+    border: 0;
+    border-bottom: 2px dashed #D9D9EC;
+    background: transparent;
+    color: #24324c;
+    font: inherit;
+    font-size: 20px;
+    font-weight: 800;
+    text-align: center;
+}
+.sg-name:focus { outline: none; border-bottom-color: #6C5CE7; }
+.sg-player-grade { font-size: 13px; color: #7B849B; }
+.sg-player-stats { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 10px; font-size: 14px; font-weight: 700; color: #4A5875; }
+
+/* ---------- buttons ---------- */
+.sg-btn {
+    border: 0;
+    border-radius: 16px;
+    padding: 12px 18px;
+    min-height: 48px;
+    font: inherit;
+    font-weight: 800;
+    font-size: 17px;
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.12s ease;
+    font-family: inherit;
+}
+.sg-btn:active { transform: translateY(1px) scale(0.99); }
+.sg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.sg-btn-main {
+    background: linear-gradient(135deg, #6C5CE7, #8F7BFF);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(108, 92, 231, 0.32);
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+}
+.sg-btn-main::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: skewX(-18deg);
+    animation: sg-shine 4.2s ease-in-out infinite;
+    pointer-events: none;
+}
+.sg-btn-ghost { background: #F1F0FA; color: #4A3FB0; }
+.sg-btn-gift { background: linear-gradient(135deg, #FF7AA2, #FFA45C); color: #fff; box-shadow: 0 8px 18px rgba(255, 122, 162, 0.32); }
+.sg-btn-big { min-height: 58px; font-size: 20px; margin-top: 14px; }
+
+/* ---------- tiles ---------- */
+.sg-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sg-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 14px;
+    border-radius: 20px;
+    border: 2px solid #ECEAF8;
+    background: #fff;
+    text-align: right;
+    font: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(36, 50, 76, 0.05);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    font-family: inherit;
+}
+.sg-tile:active { transform: scale(0.98); }
+.sg-tile span { font-size: 26px; }
+.sg-tile b { font-size: 17px; color: #24324c; }
+.sg-tile small { font-size: 12.5px; color: #7B849B; }
+.sg-gift { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.sg-gift .sg-btn { flex: 1 1 150px; }
+
+/* ---------- top bar ---------- */
+.sg-bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 10px; background: #F6F5FD; border-radius: 18px; }
+.sg-bar-icon { font-size: 24px; }
+.sg-bar-title { font-weight: 800; font-size: 16px; flex: 1; }
+.sg-bar-stats { display: flex; gap: 8px; font-size: 14px; font-weight: 800; color: #4A5875; white-space: nowrap; }
+.sg-back {
+    direction: ltr;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 0;
+    background: #fff;
+    color: #6C5CE7;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(36, 50, 76, 0.08);
+    font-family: inherit;
+}
+.sg-coin { color: #B8860B; }
+.sg-star { color: #E08A00; }
+
+/* ---------- subjects ---------- */
+.sg-subjects { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.sg-subject {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 20px;
+    border: 3px solid #ddd;
+    background: #fff;
+    text-align: right;
+    font: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(36, 50, 76, 0.05);
+    font-family: inherit;
+}
+.sg-subject-emoji { font-size: 28px; }
+.sg-subject-name { font-size: 18px; font-weight: 800; }
+.sg-subject-count { font-size: 13px; color: #7B849B; }
+.sg-progress { grid-column: 1 / -1; display: block; height: 8px; background: #F0EFF7; border-radius: 99px; overflow: hidden; }
+.sg-progress span { display: block; height: 100%; border-radius: 99px; }
+
+/* ---------- lessons ---------- */
+.sg-lessons { display: flex; flex-direction: column; gap: 8px; }
+.sg-lesson {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 18px;
+    border: 2px solid #ECEAF8;
+    background: #fff;
+    text-align: right;
+    font: inherit;
+    cursor: pointer;
+    font-family: inherit;
+}
+.sg-lesson-num { width: 34px; height: 34px; border-radius: 50%; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.sg-lesson-body { flex: 1; display: flex; flex-direction: column; }
+.sg-lesson-body b { font-size: 16.5px; }
+.sg-lesson-body small { font-size: 12.5px; color: #7B849B; }
+.sg-lesson-stars { font-size: 14px; white-space: nowrap; }
+
+/* ---------- prep ---------- */
+.sg-prep { background: #fff; border: 3px solid #E6E3FF; border-radius: 22px; padding: 16px; box-shadow: 0 8px 20px rgba(36, 50, 76, 0.06); position: relative; overflow: hidden; }
+.sg-prep-title { margin: 0 0 4px; font-size: 21px; font-weight: 800; color: #4A3FB0; }
+.sg-prep-label { margin: 0 0 12px; font-size: 14px; color: #7B849B; }
+.sg-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sg-notes li { display: flex; gap: 10px; align-items: flex-start; background: #F8F7FF; border-radius: 14px; padding: 10px 12px; font-size: 16.5px; }
+.sg-note-check {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #3ED598;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+}
+
+/* ---------- quiz ---------- */
+.sg-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; }
+.sg-dot { width: 10px; height: 10px; border-radius: 50%; background: #E1DFF0; }
+.sg-dot-done { background: #3ED598; }
+.sg-dot-now { background: #6C5CE7; transform: scale(1.35); }
+.sg-question { background: #fff; border: 3px solid #E6E3FF; border-radius: 22px; padding: 16px; box-shadow: 0 8px 20px rgba(36, 50, 76, 0.06); position: relative; overflow: hidden; }
+.sg-qcount { font-size: 13px; color: #7B849B; margin-bottom: 6px; }
+.sg-qtext { font-size: 20px; font-weight: 800; line-height: 1.5; margin-bottom: 14px; }
+.sg-options { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.sg-option {
+    padding: 14px;
+    min-height: 56px;
+    border-radius: 16px;
+    border: 2px solid #E1DFF0;
+    background: #FBFAFF;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    color: #24324c;
+    text-align: right;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    font-family: inherit;
+}
+.sg-option:disabled { cursor: default; }
+.sg-option-right { background: #E4FBEF; border-color: #3ED598; color: #10794F; animation: sg-pop 0.35s ease; }
+.sg-option-wrong { background: #FFECEF; border-color: #FF7A8A; color: #B02A3C; }
+.sg-feedback { margin-top: 12px; padding: 12px; border-radius: 14px; font-size: 17px; font-weight: 800; }
+.sg-feedback-ok { background: #E4FBEF; color: #10794F; }
+.sg-feedback-no { background: #FFF3E3; color: #9A5B00; }
+
+/* ---------- result ---------- */
+.sg-result { text-align: center; padding: 18px 12px; background: #fff; border-radius: 24px; border: 3px solid #E6E3FF; position: relative; overflow: hidden; }
+.sg-result-stars { font-size: 44px; letter-spacing: 6px; }
+.sg-result-stars .sg-off { opacity: 0.22; }
+.sg-result-stars .sg-on { display: inline-block; animation: sg-pop 0.45s ease; }
+.sg-result h3 { margin: 6px 0; font-size: 22px; }
+.sg-result-line { margin: 4px 0; color: #4A5875; font-weight: 700; }
+.sg-result-coins { margin: 8px 0 14px; font-size: 20px; font-weight: 800; color: #B8860B; }
+.sg-result-btns { display: flex; flex-direction: column; gap: 8px; }
+
+/* ---------- shop ---------- */
+.sg-shop { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sg-shop-item { background: #fff; border: 2px solid #ECEAF8; border-radius: 20px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sg-shop-emoji { font-size: 34px; }
+.sg-shop-name { font-weight: 800; font-size: 16px; }
+.sg-shop-price { font-size: 14px; font-weight: 800; color: #B8860B; }
+.sg-shop-own { font-size: 12px; color: #1FA97B; font-weight: 800; }
+.sg-shop-item .sg-btn { width: 100%; margin-top: 6px; padding: 8px; min-height: 42px; font-size: 15px; }
+
+/* ---------- world ---------- */
+.sg-world { border-radius: 24px; overflow: hidden; border: 3px solid #CFE9FF; background: linear-gradient(180deg, #BFE6FF 0%, #E8F7FF 55%, #CFF3D9 55%, #B7EBC6 100%); min-height: 280px; position: relative; }
+.sg-sky { display: flex; gap: 12px; padding: 10px 14px; font-size: 26px; }
+.sg-cloud-2 { margin-right: auto; opacity: 0.8; }
+.sg-ground { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px; align-items: flex-end; }
+.sg-thing { background: rgba(255, 255, 255, 0.82); border-radius: 16px; padding: 8px 10px; display: flex; flex-direction: column; align-items: center; min-width: 76px; box-shadow: 0 4px 10px rgba(36, 50, 76, 0.08); transition: transform 0.15s ease; }
+.sg-thing span { font-size: 34px; line-height: 1.1; }
+.sg-thing small { font-size: 12px; color: #4A5875; font-weight: 700; }
+.sg-thing-me { background: linear-gradient(180deg, #FFF6E4, #FFE7B8); border: 2px solid #FFC94A; }
+.sg-world-empty { text-align: center; padding: 24px 16px 28px; font-weight: 800; }
+.sg-world-empty .sg-btn { width: auto; padding: 12px 22px; }
+.sg-small { font-size: 14px; font-weight: 600; color: #4A5875; }
+
+/* ---------- badges ---------- */
+.sg-badges { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sg-badge { background: #F6F5FD; border: 2px dashed #D9D9EC; border-radius: 20px; padding: 12px 10px; text-align: center; opacity: 0.65; }
+.sg-badge-on { background: #fff; border: 2px solid #FFD98A; opacity: 1; box-shadow: 0 6px 14px rgba(255, 193, 74, 0.22); }
+.sg-badge-emoji { font-size: 30px; }
+.sg-badge-name { font-weight: 800; font-size: 15px; }
+.sg-badge-hint { font-size: 12px; color: #7B849B; }
+
+/* ---------- duel ---------- */
+.sg-duel-intro { background: #fff; border: 3px solid #E6E3FF; border-radius: 22px; padding: 16px; position: relative; overflow: hidden; }
+.sg-duel-vs { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: center; }
+.sg-duel-vs b { display: block; font-size: 16px; }
+.sg-duel-vs small { color: #7B849B; font-size: 12px; }
+.sg-duel-avatar { font-size: 40px; }
+.sg-vs { font-weight: 900; color: #FF7AA2; font-size: 20px; }
+.sg-rules { margin: 14px 0 0; padding-inline-start: 20px; font-size: 15px; color: #4A5875; }
+.sg-duel-banner { border-radius: 16px; padding: 10px 12px; font-weight: 800; font-size: 15px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; }
+.sg-duel-g3 { background: #FFF6E4; color: #8A5B00; }
+.sg-duel-g6 { background: #EAF6FF; color: #10507F; }
+.sg-duel-score { font-size: 13px; opacity: 0.85; }
+
+/* ---------- motion ---------- */
+.sg-screen { animation: sg-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes sg-in { from { opacity: 0; transform: translateY(10px) scale(0.995); } to { opacity: 1; transform: none; } }
+.sg-spark { position: absolute; color: #FFE9A8; font-size: 18px; opacity: 0.9; animation: sg-twinkle 2.4s ease-in-out infinite; }
+.sg-spark-1 { top: 14px; right: 18px; }
+.sg-spark-2 { top: 46px; left: 20px; animation-delay: 0.7s; font-size: 14px; }
+.sg-spark-3 { bottom: 16px; right: 40px; animation-delay: 1.3s; font-size: 12px; }
+@keyframes sg-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
+.sg-mascot { display: block; margin: 0 auto 4px; animation: sg-float 2.8s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.18)); }
+@keyframes sg-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@keyframes sg-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes sg-shine { 0%, 72% { left: -60%; } 100% { left: 130%; } }
+@keyframes sg-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.sg-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+.sg-confetti span { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; opacity: 0; animation: sg-fall 1.15s ease-in forwards; }
+@keyframes sg-fall { 0% { opacity: 1; transform: translateY(0) rotate(0deg); } 100% { opacity: 0; transform: translateY(420px) rotate(320deg); } }
+
+@media (min-width: 520px) {
+    .sg-players { grid-template-columns: 1fr 1fr; }
+    .sg-subjects { grid-template-columns: 1fr 1fr; }
+    .sg-shop { grid-template-columns: repeat(3, 1fr); }
+    .sg-badges { grid-template-columns: repeat(3, 1fr); }
+    .sg-options { grid-template-columns: 1fr 1fr; }
+    .sg-result-btns { flex-direction: row; justify-content: center; flex-wrap: wrap; }
+    .sg-result-btns .sg-btn { width: auto; padding-inline: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sg-screen, .sg-mascot, .sg-spark, .sg-player-avatar, .sg-btn-main::after, .sg-confetti span { animation: none !important; }
+}
+
+.install-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #FFF6E4, #FFE7B8);
+    border: 2px solid #FFC94A;
+    box-shadow: 0 6px 16px rgba(255, 193, 74, 0.25);
+}
+.install-card[hidden] { display: none; }
+.install-card .install-icon { font-size: 26px; }
+.install-card .install-text { flex: 1; }
+.install-card b { display: block; font-size: 15px; color: #7A4E00; }
+.install-card small { font-size: 12.5px; color: #8A6535; }
+.install-card button {
+    border: 0;
+    border-radius: 14px;
+    padding: 10px 16px;
+    min-height: 44px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, #6C5CE7, #8F7BFF);
+    box-shadow: 0 6px 14px rgba(108, 92, 231, 0.3);
+    cursor: pointer;
+}
+.install-help { margin: 0 0 12px; padding: 12px 14px; border-radius: 18px; background: #F3F1FF; border: 2px dashed #C9C0FF; font-size: 13.5px; color: #3F3670; }
+.install-help[hidden] { display: none; }
+.install-help ol { margin: 6px 0 0; padding-inline-start: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="page-head">
+<h1 class="page-title">تحدي الأختين</h1>
+<p class="page-sub">لعبة مذاكرة · الثالث والسادس الابتدائي · 73 درس</p>
+</header>
+
+<div class="install-card" id="installCard" hidden>
+    <div class="install-icon">⭐</div>
+    <div class="install-text">
+        <b>ثبّت اللعبة على الشاشة الرئيسية</b>
+        <small>تفتح زي أي تطبيق، من غير شريط المتصفح، ومن غير نت.</small>
+    </div>
+    <button type="button" id="installBtn">ثبّت</button>
+</div>
+<div class="install-help" id="installHelp" hidden>
+    <b>تثبيت اللعبة على الشاشة الرئيسية:</b>
+    <ol id="installSteps"></ol>
+</div>
+
+<main id="app" class="sg-app"></main>
+<p class="page-foot">التقدم محفوظ على الفون ده · اللعبة شغالة من غير نت · 292 سؤال</p>
+</div>
+<script>window.__SG_DATA__ = {"grades":[{"id":"g3","name":"الصف الثالث الابتدائي","short":"الثالث","avatar":"🐣","subjects":[{"id":"ar","name":"اللغة العربية","emoji":"📖","color":"#F2B33D","lessons":[{"id":"g3-ar-1","title":"المفرد والمثنى والجمع","notes":["المفرد: حاجة واحدة بس، زي: كتاب، بنت، ولد.","المثنى: اتنين، بنزود (ان) أو (ين) في الآخر، زي: كتابان، بنتان.","الجمع: تلاتة أو أكتر، زي: كتب، بنات، أولاد."],"questions":[{"q":"مثنى كلمة (بنت) هو:","options":["بنات","بنتان","بنتة"],"correct":1},{"q":"جمع كلمة (تلميذ) هو:","options":["تلميذان","تلميذة","تلاميذ"],"correct":2},{"q":"مفرد كلمة (أقلام) هو:","options":["قلم","قلمان","أقلمة"],"correct":0},{"q":"كلمة (معلمات) جمع، ومفردها:","options":["معلم","معلمة","معلمون"],"correct":1}]},{"id":"g3-ar-2","title":"أسماء الإشارة: هؤلاء وأولئك","notes":["بنستخدم (هؤلاء) لما نشاور على مجموعة قريبة مننا.","بنستخدم (أولئك) لما نشاور على مجموعة بعيدة.","مثال: هؤلاء تلاميذ مجتهدون. أولئك تلاميذ في الفصل الآخر."],"questions":[{"q":"(......) تلاميذ مجتهدون. (قريب مننا)","options":["أولئك","هؤلاء","ذلك"],"correct":1},{"q":"بنستخدم (أولئك) للإشارة إلى:","options":["جمع بعيد","جمع قريب","مفرد قريب"],"correct":0},{"q":"(......) بنات في الحديقة البعيدة.","options":["هؤلاء","هذا","أولئك"],"correct":2},{"q":"اسم الإشارة للجمع القريب هو:","options":["هؤلاء","أولئك","هناك"],"correct":0}]},{"id":"g3-ar-3","title":"حروف الجر: عن وعلى","notes":["(على) معناها فوق الحاجة، زي: الكتاب على المكتب.","(عن) بنستخدمها في السؤال والتعويض، زي: سألت عن صديقي.","الاسم اللي بعد حرف الجر بيتجر، وعلامته الكسرة في الآخر."],"questions":[{"q":"وضعت الكتاب ...... المكتب.","options":["عن","على","إلى"],"correct":1},{"q":"سألت المعلم ...... الدرس.","options":["عن","على","في"],"correct":0},{"q":"القطة نائمة ...... السجادة.","options":["عن","من","على"],"correct":2},{"q":"(على) من حروف:","options":["الجر","العطف","الاستفهام"],"correct":0}]},{"id":"g3-ar-4","title":"حروف العطف: ثم و ف","notes":["حروف العطف بتربط كلمتين أو جملتين، زي: ثم، ف، و.","(ثم) بترتب مع وجود وقت بين الحاجتين، زي: أكلت ثم شربت.","(ف) بترتب بسرعة من غير وقت، زي: دخل المعلم فبدأ الدرس."],"questions":[{"q":"أكلت الطعام ...... شربت الماء بعد وقت.","options":["ف","ثم","أو"],"correct":1},{"q":"دخل المعلم ...... بدأ الدرس على طول.","options":["ف","ثم","لكن"],"correct":0},{"q":"حرف عطف بيرتب الحاجات بسرعة من غير وقت هو:","options":["ثم","ف","عن"],"correct":1},{"q":"(ثم) و(ف) من حروف:","options":["الجر","النفي","العطف"],"correct":2}]},{"id":"g3-ar-5","title":"أسلوب النفي: لم ولن","notes":["(لم) بتنفي حاجة حصلت في الماضي، زي: لم يذهب أحمد أمس.","(لن) بتنفي حاجة في المستقبل، زي: لن أذهب غدًا.","بعد (لن) الفعل بيكون منصوب، وبعد (لم) الفعل بيكون مجزوم."],"questions":[{"q":"...... يذهبْ أحمد إلى المدرسة أمس.","options":["لن","لم","هل"],"correct":1},{"q":"...... أذهبَ إلى السوق غدًا.","options":["لم","لن","ما"],"correct":1},{"q":"(لن) بتنفي الحاجة في:","options":["الماضي","المستقبل","الحاضر بس"],"correct":1},{"q":"أداة نفي للماضي هي:","options":["لم","لن","ثم"],"correct":0}]},{"id":"g3-ar-6","title":"التاء المفتوحة والمربوطة والهاء","notes":["التاء المفتوحة بنكتبها (ت) في آخر الكلمة، زي: بنت، أخت، بيت.","التاء المربوطة بنكتبها (ة) في آخر الكلمة، زي: حديقة، مدرسة.","الهاء في الآخر بتطلع (ه) وبننطقها هاء، زي: وجه، كتابه."],"questions":[{"q":"كلمة (بيت) تنتهي بـ:","options":["تاء مفتوحة","تاء مربوطة","هاء"],"correct":0},{"q":"كلمة (حديقة) تنتهي بـ:","options":["هاء","تاء مربوطة","تاء مفتوحة"],"correct":1},{"q":"كلمة (وجه) تنتهي بـ:","options":["تاء مفتوحة","تاء مربوطة","هاء"],"correct":2},{"q":"الكلمة اللي تنتهي بتاء مفتوحة هي:","options":["أخت","مدرسة","معلمة"],"correct":0}]},{"id":"g3-ar-7","title":"أدوات الاستفهام","notes":["(من) بنسأل بيها عن العاقل: من هذا؟","(ما) بنسأل بيها عن غير العاقل: ما اسمك؟","(أين) للسؤال عن المكان، (لماذا) للسؤال عن السبب."],"questions":[{"q":"...... هذا؟ (نسأل عن شخص)","options":["ما","من","أين"],"correct":1},{"q":"...... ذهبت؟ (نسأل عن مكان)","options":["لماذا","أين","ما"],"correct":1},{"q":"...... تأخرت؟ (نسأل عن سبب)","options":["لماذا","أين","من"],"correct":0},{"q":"بنستخدم (ما) للسؤال عن:","options":["العاقل","غير العاقل","المكان"],"correct":1}]}]},{"id":"math","name":"الرياضيات","emoji":"🔢","color":"#5AA9E6","lessons":[{"id":"g3-m-1","title":"الأعداد حتى 9999","notes":["العدد بيتقسم لخانات: الآحاد، العشرات، المئات، الألوف.","في العدد 4521: الرقم 5 قيمته 500، والرقم 4 قيمته 4000.","أكبر عدد من 4 أرقام هو 9999، وأصغر عدد من 4 أرقام هو 1000."],"questions":[{"q":"الرقم 5 في العدد 4521 قيمته:","options":["5","50","500"],"correct":2},{"q":"أكبر عدد مكوّن من 4 أرقام هو:","options":["1000","9999","9000"],"correct":1},{"q":"عدد مكوّن من 3 ألوف و2 عشرات هو:","options":["3020","3002","3200"],"correct":0},{"q":"الرقم 7 في العدد 7043 قيمته:","options":["700","7000","70"],"correct":1}]},{"id":"g3-m-2","title":"الجمع مع الحمل","notes":["لو مجموع الخانة أكتر من 9، بنكتب الآحاد ونحمل الواحد للخانة اللي بعدها.","بنبدأ الجمع من اليمين: الآحاد الأول، وبعدها العشرات، وبعدها المئات.","مثال: 8 + 5 = 13، بنكتب 3 ونحمل 1."],"questions":[{"q":"348 + 275 =","options":["623","613","523"],"correct":0},{"q":"456 + 187 =","options":["533","643","633"],"correct":1},{"q":"209 + 96 =","options":["295","315","305"],"correct":2},{"q":"لو 7 + 6 = 13، بنكتب كام ونحمل كام؟","options":["3 ونحمل 1","1 ونحمل 3","13 من غير حمل"],"correct":0}]},{"id":"g3-m-3","title":"الطرح مع الاستلاف","notes":["لو الرقم اللي فوق أصغر من اللي تحت، بنستلف واحد من الخانة اللي بعده.","الواحد اللي بنستلفه بيساوي 10 في الخانة اللي جنبه.","بنبدأ الطرح من اليمين برضه: الآحاد الأول."],"questions":[{"q":"502 - 148 =","options":["364","354","444"],"correct":1},{"q":"700 - 256 =","options":["444","454","544"],"correct":0},{"q":"431 - 127 =","options":["304","314","404"],"correct":0},{"q":"لما بنستلف واحد من العشرات، قيمته في الآحاد تساوي:","options":["1","10","100"],"correct":1}]},{"id":"g3-m-4","title":"جدول الضرب","notes":["الضرب جمع متكرر: 3 × 4 يعني 4 + 4 + 4.","أي عدد × 1 = نفس العدد، وأي عدد × 0 = 0.","الضرب في 10 بنزود صفر في الآخر: 7 × 10 = 70."],"questions":[{"q":"7 × 8 =","options":["54","56","48"],"correct":1},{"q":"6 × 9 =","options":["54","45","63"],"correct":0},{"q":"4 × 7 =","options":["24","32","28"],"correct":2},{"q":"9 × 10 =","options":["99","90","19"],"correct":1}]},{"id":"g3-m-5","title":"القسمة","notes":["القسمة عكس الضرب: 24 ÷ 4 = 6 لأن 6 × 4 = 24.","القسمة بتوزع بالتساوي على مجموعات.","لو قسمنا عدد على نفسه الناتج 1، ولو على 1 الناتج نفس العدد."],"questions":[{"q":"24 ÷ 4 =","options":["6","8","4"],"correct":0},{"q":"35 ÷ 5 =","options":["6","7","8"],"correct":1},{"q":"18 ÷ 3 =","options":["9","5","6"],"correct":2},{"q":"42 ÷ 6 =","options":["7","6","8"],"correct":0}]},{"id":"g3-m-6","title":"الكسور البسيطة","notes":["الكسر معناه جزء من حاجة كاملة: النص، التلت، الربع.","المقام (الرقم اللي تحت) بيقول الحاجة اتقسمت لكام جزء.","نص = 1/2، وتلت = 1/3، وربع = 1/4."],"questions":[{"q":"نص العدد 10 يساوي:","options":["2","5","10"],"correct":1},{"q":"ربع العدد 20 يساوي:","options":["5","10","4"],"correct":0},{"q":"ثلاثة أرباع العدد 8 تساوي:","options":["2","4","6"],"correct":2},{"q":"دائرة اتقسمت 3 أجزاء متساوية، الجزء الواحد اسمه:","options":["النص","التلت","الربع"],"correct":1}]},{"id":"g3-m-7","title":"الأشكال الهندسية","notes":["المثلث: 3 أضلاع و3 زوايا.","المربع: 4 أضلاع متساوية و4 زوايا قائمة.","المستطيل: 4 أضلاع، كل ضلعين متقابلين متساويين. الدائرة مالهاش أضلاع."],"questions":[{"q":"الشكل اللي له 3 أضلاع هو:","options":["المربع","المثلث","الدائرة"],"correct":1},{"q":"الشكل اللي له 4 أضلاع متساوية وزوايا قائمة هو:","options":["المربع","المستطيل","المثلث"],"correct":0},{"q":"الشكل اللي ليس له أضلاع ولا رؤوس هو:","options":["المثلث","المستطيل","الدائرة"],"correct":2},{"q":"المستطيل عدد أضلاعه:","options":["3","4","5"],"correct":1}]},{"id":"g3-m-8","title":"المحيط","notes":["المحيط هو طول الخط اللي حوالين الشكل.","محيط المربع = الضلع × 4.","محيط المستطيل = (الطول + العرض) × 2، ومحيط المثلث = مجموع أضلاعه."],"questions":[{"q":"مربع طول ضلعه 5 سم، محيطه:","options":["10 سم","20 سم","25 سم"],"correct":1},{"q":"مستطيل طوله 6 سم وعرضه 4 سم، محيطه:","options":["20 سم","24 سم","10 سم"],"correct":0},{"q":"مثلث أضلاعه 3 و4 و5 سم، محيطه:","options":["9 سم","15 سم","12 سم"],"correct":2},{"q":"محيط المربع بنجيبه بـ:","options":["الضلع × 4","الضلع + 4","الضلع × الضلع"],"correct":0}]},{"id":"g3-m-9","title":"النقود والقياس","notes":["1 متر = 100 سم، و1 كيلو جرام = 1000 جرام.","1 جنيه = 100 قرش.","نص كيلو = 500 جرام، وربع كيلو = 250 جرام."],"questions":[{"q":"1 متر = ...... سم","options":["10","100","1000"],"correct":1},{"q":"نص كيلو جرام يساوي:","options":["500 جرام","50 جرام","1500 جرام"],"correct":0},{"q":"3 جنيهات و50 قرشًا تساوي كام قرش؟","options":["305","350","3050"],"correct":1},{"q":"ربع كيلو جرام يساوي:","options":["250 جرام","400 جرام","25 جرام"],"correct":0}]}]},{"id":"en","name":"English","emoji":"🔤","color":"#7BC96F","lessons":[{"id":"g3-en-1","title":"Colours and Numbers","notes":["Colours: red, blue, green, yellow, black, white.","Numbers 1 to 20: one, two, three ... twenty.","We say: The sky is blue. The grass is green."],"questions":[{"q":"The sky is ......","options":["blue","red","green"],"correct":0},{"q":"Seven + three = ......","options":["nine","ten","eleven"],"correct":1},{"q":"The colour of grass is ......","options":["black","white","green"],"correct":2},{"q":"How many days are there in a week?","options":["seven","five","ten"],"correct":0}]},{"id":"g3-en-2","title":"My Family","notes":["Family words: father, mother, brother, sister, grandmother, grandfather.","My mother is my father's wife.","We say: This is my family."],"questions":[{"q":"My mother's mother is my ......","options":["sister","grandmother","aunt"],"correct":1},{"q":"My father's son is my ......","options":["brother","uncle","grandfather"],"correct":0},{"q":"My father's father is my ......","options":["brother","cousin","grandfather"],"correct":2},{"q":"My mother and father are my ......","options":["parents","teachers","friends"],"correct":0}]},{"id":"g3-en-3","title":"Animals","notes":["Animals: cat, dog, fish, bird, elephant, lion, cow.","A cat says meow. A dog says woof.","A fish lives in water. A bird can fly."],"questions":[{"q":"Which animal says \"meow\"?","options":["A dog","A cat","A cow"],"correct":1},{"q":"Which animal lives in water?","options":["A fish","A lion","A cat"],"correct":0},{"q":"An ...... has a long trunk.","options":["elephant","bird","dog"],"correct":0},{"q":"A bird can ......","options":["swim","fly","bark"],"correct":1}]},{"id":"g3-en-4","title":"School Things","notes":["School things: pencil, pen, book, bag, ruler, rubber, copybook.","We write with a pencil. We read a book.","We carry our books in a school bag."],"questions":[{"q":"I write with a ......","options":["book","pencil","bag"],"correct":1},{"q":"I read a ......","options":["book","ruler","rubber"],"correct":0},{"q":"I carry my books in a ......","options":["pen","desk","bag"],"correct":2},{"q":"I draw a line with a ......","options":["ruler","bag","book"],"correct":0}]},{"id":"g3-en-5","title":"Body and Clothes","notes":["Body: eyes, ears, nose, mouth, hands, feet.","Clothes: shirt, trousers, shoes, dress, hat.","I see with my eyes. I hear with my ears."],"questions":[{"q":"I see with my ......","options":["ears","eyes","feet"],"correct":1},{"q":"I hear with my ......","options":["ears","hands","nose"],"correct":0},{"q":"I wear ...... on my feet.","options":["a hat","a shirt","shoes"],"correct":2},{"q":"I smell with my ......","options":["nose","mouth","eyes"],"correct":0}]},{"id":"g3-en-6","title":"Simple Present","notes":["We use the simple present for things we do every day.","With he, she, it we add s: He plays. She goes.","With I, we, they we do not add s: I play. They go."],"questions":[{"q":"She ...... to school every day.","options":["go","goes","going"],"correct":1},{"q":"I ...... apples.","options":["likes","like","liking"],"correct":1},{"q":"He ...... football every Friday.","options":["play","plays","playing"],"correct":1},{"q":"They ...... in Cairo.","options":["lives","living","live"],"correct":2}]},{"id":"g3-en-7","title":"Plurals, This and These","notes":["One book: this is a book. Two or more: these are books.","We add s to most words: cat, cats. We add es after sh, ch, s, x.","Some words change: child, children. man, men."],"questions":[{"q":"This is a book. ...... are books.","options":["These","This","That"],"correct":0},{"q":"The plural of \"box\" is ......","options":["boxs","boxes","boxies"],"correct":1},{"q":"The plural of \"child\" is ......","options":["childs","childes","children"],"correct":2},{"q":"The plural of \"cat\" is ......","options":["cats","cates","caties"],"correct":0}]},{"id":"g3-en-8","title":"Prepositions: in, on, under","notes":["in = inside. on = on top of. under = below.","The cat is in the box. The book is on the table.","The ball is under the chair."],"questions":[{"q":"The cat is ...... the box. (inside)","options":["on","in","under"],"correct":1},{"q":"The book is ...... the table. (on top)","options":["on","in","under"],"correct":0},{"q":"The ball is ...... the chair. (below)","options":["on","in","under"],"correct":2},{"q":"The milk is ...... the fridge. (inside)","options":["in","on","under"],"correct":0}]}]},{"id":"rel","name":"التربية الدينية","emoji":"🕌","color":"#8E7CC3","lessons":[{"id":"g3-rel-1","title":"أركان الإسلام","notes":["أركان الإسلام خمسة.","الشهادتان، والصلاة، والزكاة، وصوم رمضان، وحج البيت.","الشهادة هي الركن الأول، والحج هو الركن الخامس."],"questions":[{"q":"عدد أركان الإسلام:","options":["ثلاثة","خمسة","ستة"],"correct":1},{"q":"أول أركان الإسلام هو:","options":["الصلاة","الزكاة","الشهادتان"],"correct":2},{"q":"صوم رمضان هو الركن:","options":["الثالث","الرابع","الخامس"],"correct":1},{"q":"حج البيت هو الركن:","options":["الخامس","الأول","الثاني"],"correct":0}]},{"id":"g3-rel-2","title":"الوضوء","notes":["الوضوء شرط للصلاة.","بنبدأ بغسل الكفين، وبعدها المضمضة والاستنشاق، وغسل الوجه.","بنغسل اليدين للمرفقين، ونمسح الرأس، ونغسل الرجلين."],"questions":[{"q":"الوضوء شرط لـ:","options":["الصلاة","الأكل","النوم"],"correct":0},{"q":"في الوضوء بنمسح:","options":["الوجه","الرأس","الرجلين"],"correct":1},{"q":"بعد غسل الوجه نغسل:","options":["الرجلين","اليدين للمرفقين","الرأس"],"correct":1},{"q":"عدد أعضاء الوضوء الأساسية:","options":["أربعة","ستة","ثمانية"],"correct":1}]},{"id":"g3-rel-3","title":"أركان الإيمان","notes":["أركان الإيمان ستة.","الإيمان بالله، وملائكته، وكتبه، ورسله، واليوم الآخر، والقدر.","الإيمان بيبان في العمل: نصلي ونصدق ونحب الخير."],"questions":[{"q":"عدد أركان الإيمان:","options":["خمسة","ستة","سبعة"],"correct":1},{"q":"الإيمان بالملائكة من:","options":["أركان الإسلام","أركان الإيمان","سنن الوضوء"],"correct":1},{"q":"الإيمان بالله هو الركن:","options":["الأول","الثالث","السادس"],"correct":0},{"q":"من أركان الإيمان أيضًا:","options":["الحج","الزكاة","اليوم الآخر"],"correct":2}]},{"id":"g3-rel-4","title":"سورتا الفاتحة والإخلاص","notes":["سورة الفاتحة أول سورة في المصحف، وعدد آياتها سبع.","سورة الإخلاص عدد آياتها أربع.","الفاتحة بنقرأها في كل ركعة من الصلاة."],"questions":[{"q":"أول سورة في المصحف هي:","options":["الفاتحة","الإخلاص","الناس"],"correct":0},{"q":"عدد آيات سورة الفاتحة:","options":["خمس","سبع","تسع"],"correct":1},{"q":"عدد آيات سورة الإخلاص:","options":["أربع","ثلاث","ست"],"correct":0},{"q":"بنقرأ سورة الفاتحة في:","options":["الصلاة","الوضوء","الحج"],"correct":0}]},{"id":"g3-rel-5","title":"الصدق والأمانة","notes":["الصدق بيرضي الله وبيخلي الناس تحبك.","الأمانة إنك تحافظ على حاجة الناس وتحفظ سرها.","لو لقيت حاجة مش بتاعتك، بترجعها لصاحبها."],"questions":[{"q":"لو لقيت حاجة مش بتاعتك، تعمل إيه؟","options":["أخدها","أرجعها لصاحبها","أرميها"],"correct":1},{"q":"الصدق صفة:","options":["محمودة","مذمومة","غير مهمة"],"correct":0},{"q":"الأمانة معناها:","options":["حفظ حقوق الناس","الصمت دايمًا","مشاركة الحاجات"],"correct":0},{"q":"الكذب بيكسب صاحبه:","options":["ثقة الناس","خسارة ثقة الناس","فلوس"],"correct":1}]},{"id":"g3-rel-6","title":"بر الوالدين والرحمة","notes":["بر الوالدين يعني أطيعهم وأساعدهم وأكلمهم بلطف.","الرحمة بالحيوان إنك تطعمه ومتأذيهوش.","الرحمة بالناس إنك تساعد المحتاج وتفرح اللي زعلان."],"questions":[{"q":"لو طلبت منك أمك حاجة، تعمل إيه؟","options":["أطيعه","أرفض","أنادي حد تاني"],"correct":0},{"q":"الرحمة بالحيوان يعني:","options":["أضربه","أطعمه ومأذيهوش","أجري وراه"],"correct":1},{"q":"بر الوالدين من:","options":["أعمال الخير العظيمة","الحاجات الصعبة","أشياء مش مطلوبة"],"correct":0},{"q":"صديقك زعلان، تعمل إيه؟","options":["أسيبه","أضحك عليه","أساعده وأكلمه بلطف"],"correct":2}]}]}]},{"id":"g6","name":"الصف السادس الابتدائي","short":"السادس","avatar":"🦋","subjects":[{"id":"math","name":"الرياضيات","emoji":"🔢","color":"#4C8DE0","lessons":[{"id":"g6-m-1","title":"قابلية القسمة","notes":["عدد يقبل القسمة على 2 لو رقم آحاده زوجي (0، 2، 4، 6، 8).","يقبل القسمة على 3 لو مجموع أرقامه يقبل القسمة على 3، وعلى 9 لو المجموع يقبل القسمة على 9.","يقبل القسمة على 5 لو آحاده 0 أو 5، وعلى 10 لو آحاده 0."],"questions":[{"q":"هل العدد 234 يقبل القسمة على 3؟","options":["نعم، لأن 2+3+4=9","لا، لأن آحاده 4","نعم، لأنه زوجي"],"correct":0},{"q":"العدد الذي يقبل القسمة على 9 هو:","options":["1234","4536","2222"],"correct":1},{"q":"العدد 4150 يقبل القسمة على:","options":["3 فقط","5 و10","9 فقط"],"correct":1},{"q":"أي عدد يقبل القسمة على 2 و5 معًا؟","options":["235","340","455"],"correct":1}]},{"id":"g6-m-2","title":"العوامل والمضاعفات","notes":["عوامل العدد هي الأعداد اللي بتقسمه من غير باقي.","عوامل 12: 1، 2، 3، 4، 6، 12.","ق.م.أ (القاسم المشترك الأكبر) وم.م.أ (المضاعف المشترك الأصغر)."],"questions":[{"q":"عدد عوامل العدد 12:","options":["4","6","8"],"correct":1},{"q":"المضاعف المشترك الأصغر للعددين 6 و8:","options":["24","48","12"],"correct":0},{"q":"القاسم المشترك الأكبر للعددين 12 و18:","options":["3","6","9"],"correct":1},{"q":"أصغر عدد أولي هو:","options":["1","2","3"],"correct":1}]},{"id":"g6-m-3","title":"الأعداد السالبة والقيمة المطلقة","notes":["الأعداد السالبة أصغر من الصفر وبنكتبها بإشارة سالب، زي: -3.","على خط الأعداد، الأعداد السالبة على شمال الصفر.","القيمة المطلقة هي البعد عن الصفر دايمًا موجبة: |-7| = 7."],"questions":[{"q":"|-7| =","options":["-7","7","0"],"correct":1},{"q":"أي العددين أكبر: -3 أم -8؟","options":["-3","-8","متساويان"],"correct":0},{"q":"5 + (-8) =","options":["-3","3","13"],"correct":0},{"q":"(-4) × (-3) =","options":["-12","12","-7"],"correct":1}]},{"id":"g6-m-4","title":"ترتيب العمليات والأسس","notes":["الترتيب: الأقواس، وبعدها الأسس، وبعدها الضرب والقسمة، وبعدها الجمع والطرح.","الأس معناه ضرب العدد في نفسه: 2³ = 2 × 2 × 2 = 8.","الضرب والقسمة بيتنفذوا من الشمال لليمين."],"questions":[{"q":"2 + 3 × 4 =","options":["20","14","24"],"correct":1},{"q":"(2 + 3) × 4 =","options":["20","14","9"],"correct":0},{"q":"2³ =","options":["6","8","9"],"correct":1},{"q":"10 - 2² =","options":["6","64","4"],"correct":0}]},{"id":"g6-m-5","title":"المقادير الجبرية","notes":["المقدار الجبري فيه أرقام وحروف، زي: 3س + 5.","الحرف (المتغير) بيمثل عدد مش معروف.","لو س = 3، يبقى 4س + 2 = 4 × 3 + 2 = 14."],"questions":[{"q":"إذا كانت س = 3، فقيمة 4س + 2 =","options":["14","12","20"],"correct":0},{"q":"3س + 5س =","options":["8س","15س","8"],"correct":0},{"q":"2(س + 3) =","options":["2س + 3","2س + 6","س + 6"],"correct":1},{"q":"إذا كانت ص = 5، فقيمة ص² - 1 =","options":["24","9","26"],"correct":0}]},{"id":"g6-m-6","title":"المعادلات والمتباينات","notes":["المعادلة فيها علامة يساوي، والمتباينة فيها أكبر من أو أصغر من.","لحل المعادلة بنعمل العملية العكسية للطرفين.","س + 5 = 12 يعني س = 12 - 5 = 7."],"questions":[{"q":"حل المعادلة س + 5 = 12 هو:","options":["7","17","5"],"correct":0},{"q":"حل المعادلة 3س = 21 هو:","options":["18","7","24"],"correct":1},{"q":"حل المعادلة س - 4 = 9 هو:","options":["5","36","13"],"correct":2},{"q":"أي عدد يحقق المتباينة س > 5؟","options":["3","6","5"],"correct":1}]},{"id":"g6-m-7","title":"النسبة ومعدل الوحدة والنسبة المئوية","notes":["النسبة بتقارن كميتين، زي: 3 : 5.","معدل الوحدة هو المعدل لمدة أو كمية واحدة: 20 كم في 4 ساعات = 5 كم/ساعة.","النسبة المئوية كسر مقامه 100: 50% = 50/100 = 1/2."],"questions":[{"q":"4 أقلام ثمنها 12 جنيهًا، سعر القلم الواحد:","options":["3 جنيهات","4 جنيهات","8 جنيهات"],"correct":0},{"q":"سيارة قطعت 20 كم في 4 ساعات، معدل الوحدة:","options":["5 كم/ساعة","80 كم/ساعة","16 كم/ساعة"],"correct":0},{"q":"50% من 80 =","options":["30","40","50"],"correct":1},{"q":"الكسر 1/2 بالنسبة المئوية =","options":["25%","50%","20%"],"correct":1}]},{"id":"g6-m-8","title":"المساحات والأحجام","notes":["مساحة المثلث = (القاعدة × الارتفاع) ÷ 2.","مساحة متوازي الأضلاع = القاعدة × الارتفاع، ومساحة المربع = الضلع × الضلع.","حجم متوازي المستطيلات = الطول × العرض × الارتفاع."],"questions":[{"q":"مثلث قاعدته 6 سم وارتفاعه 4 سم، مساحته:","options":["24 سم²","12 سم²","10 سم²"],"correct":1},{"q":"متوازي أضلاع قاعدته 5 سم وارتفاعه 3 سم، مساحته:","options":["15 سم²","8 سم²","16 سم²"],"correct":0},{"q":"حجم متوازي مستطيلات أبعاده 2 و3 و4 سم:","options":["9 سم³","24 سم³","12 سم³"],"correct":1},{"q":"مربع طول ضلعه 7 سم، مساحته:","options":["28 سم²","14 سم²","49 سم²"],"correct":2}]},{"id":"g6-m-9","title":"الوسط الحسابي والمدى","notes":["الوسط الحسابي = مجموع القيم ÷ عددها.","المدى = أكبر قيمة - أصغر قيمة.","المتوسط بيعطينا قيمة واحدة تمثل المجموعة."],"questions":[{"q":"الوسط الحسابي للأعداد 4، 6، 8، 10، 2:","options":["6","8","5"],"correct":0},{"q":"مدى الأعداد 3، 9، 5:","options":["5","6","9"],"correct":1},{"q":"الوسط الحسابي لـ 10 و20:","options":["10","15","30"],"correct":1},{"q":"المدى لـ 12، 7، 15، 9:","options":["8","7","15"],"correct":0}]}]},{"id":"sci","name":"العلوم","emoji":"🔬","color":"#2FA98C","lessons":[{"id":"g6-s-1","title":"شروط الاحتراق ودور الأكسجين","notes":["الاحتراق محتاج 3 شروط: مادة قابلة للاحتراق، وأكسجين، وحرارة.","الأكسجين حوالي 21% من الهواء.","لو قفلنا وعاء على شمعة، بتنطفئ لما الأكسجين يخلص."],"questions":[{"q":"الغاز اللازم لعملية الاحتراق هو:","options":["الأكسجين","النيتروجين","ثاني أكسيد الكربون"],"correct":0},{"q":"نسبة الأكسجين في الهواء حوالي:","options":["78%","21%","50%"],"correct":1},{"q":"شمعة داخل وعاء مغلق تنطفئ لأن:","options":["الحرارة تزيد","الأكسجين ينفد","الشمع يذوب"],"correct":1},{"q":"من شروط الاحتراق:","options":["الماء","مادة قابلة للاحتراق","الضوء"],"correct":1}]},{"id":"g6-s-2","title":"التنفس وتبادل الغازات","notes":["بناخد الأكسجين من الهواء ونطرد ثاني أكسيد الكربون وبخار الماء.","تبادل الغازات بيحدث في الحويصلات الهوائية داخل الرئتين.","عند الشهيق الحجاب الحاجز بينزل، وعند الزفير بيطلع."],"questions":[{"q":"الغاز الذي يأخذه الجسم من الهواء:","options":["الأكسجين","ثاني أكسيد الكربون","النيتروجين"],"correct":0},{"q":"تبادل الغازات يحدث في:","options":["الحويصلات الهوائية","المعدة","القلب"],"correct":0},{"q":"عند الشهيق الحجاب الحاجز:","options":["ينزل لأسفل","يطلع لأعلى","يفضل ثابت"],"correct":0},{"q":"الغاز الذي يطرده الجسم مع الزفير:","options":["الأكسجين","ثاني أكسيد الكربون","الهيدروجين"],"correct":1}]},{"id":"g6-s-3","title":"القلب والدم","notes":["القلب مضخة بتدفع الدم لكل الجسم.","القلب له 4 حجرات: أذينان وبطينان.","الشرايين بتنقل الدم من القلب، والأوردة بترجعه للقلب."],"questions":[{"q":"عدد حجرات القلب:","options":["2","3","4"],"correct":2},{"q":"الأوعية التي تنقل الدم من القلب إلى الجسم:","options":["الأوردة","الشرايين","الشعيرات"],"correct":1},{"q":"الأوعية التي تعيد الدم إلى القلب:","options":["الأوردة","الشرايين","الكليتان"],"correct":0},{"q":"وظيفة القلب:","options":["ضخ الدم","هضم الطعام","تبادل الغازات"],"correct":0}]},{"id":"g6-s-4","title":"الكليتان والإخراج","notes":["الكليتان بتنقي الدم وتطلع الفضلات في البول.","الجلد بيخرج العرق والفضلات معاه.","الرئتان بتخرج ثاني أكسيد الكربون."],"questions":[{"q":"العضو الذي ينقي الدم وينتج البول:","options":["الكبد","الكليتان","المعدة"],"correct":1},{"q":"عدد الكليتين في جسم الإنسان:","options":["1","2","3"],"correct":1},{"q":"العرق يخرج من:","options":["الجلد","الرئتين","الأمعاء"],"correct":0},{"q":"من أعضاء الإخراج في الجسم:","options":["القلب","الكليتان","العضلات"],"correct":1}]},{"id":"g6-s-5","title":"الهضم والامتصاص","notes":["الهضم يبدأ في الفم، واللعاب يبدأ هضم النشا.","الطعام بيمشي: فم، مريء، معدة، أمعاء دقيقة، أمعاء غليظة.","الامتصاص بيحدث في الأمعاء الدقيقة."],"questions":[{"q":"الهضم يبدأ في:","options":["المعدة","الفم","الأمعاء"],"correct":1},{"q":"وظيفة اللعاب:","options":["يبدأ هضم النشا","يهضم الدهون","يمتص الماء"],"correct":0},{"q":"الامتصاص يحدث في:","options":["المعدة","الأمعاء الدقيقة","المريء"],"correct":1},{"q":"الترتيب الصحيح لمرور الطعام:","options":["فم - مريء - معدة - أمعاء","فم - معدة - مريء - أمعاء","معدة - فم - أمعاء"],"correct":0}]},{"id":"g6-s-6","title":"النتح ومسار الماء","notes":["النتح هو خروج بخار الماء من أوراق النبات.","الماء بيدخل من الجذور ويمشي في سيقان النبات لحد الأوراق.","النتح بيساعد النبات إنه يسحب ماء أكتر من الأرض."],"questions":[{"q":"النتح هو خروج الماء من:","options":["الجذور","الأوراق","الزهور"],"correct":1},{"q":"الماء يدخل النبات عن طريق:","options":["الجذور","الأوراق","الساق"],"correct":0},{"q":"النتح يساعد النبات على:","options":["سحب الماء من التربة","صنع البذور","تلوين الأوراق"],"correct":0},{"q":"بخار الماء يخرج من النبات عن طريق:","options":["الثغور في الأوراق","الجذور","القلف"],"correct":0}]},{"id":"g6-s-7","title":"البناء الضوئي","notes":["البناء الضوئي محتاج: ضوء الشمس + ماء + ثاني أكسيد الكربون.","الناتج: سكر (جلوكوز) بيتحول لنشا، وأكسجين بينطلق في الهواء.","بيحدث في الأوراق في وجود الكلوروفيل الأخضر."],"questions":[{"q":"من احتياجات البناء الضوئي:","options":["ضوء الشمس","النيتروجين","الملح"],"correct":0},{"q":"الغاز الذي ينطلق من البناء الضوئي:","options":["الأكسجين","ثاني أكسيد الكربون","الميثان"],"correct":0},{"q":"الغذاء الناتج من البناء الضوئي بيتخزن في صورة:","options":["نشا","بروتين","دهون"],"correct":0},{"q":"ورقة نبات محجوبة عن الضوء:","options":["بتصنع نشا أكتر","مبتصنعش نشا","بتصنع أكسجين أكتر"],"correct":1}]},{"id":"g6-s-8","title":"السلاسل الغذائية","notes":["السلسلة الغذائية بتبدأ بالمنتج (النبات) لأنه بيصنع غذاءه.","بعد كده المستهلك الأول (آكل النبات)، وبعده المستهلك الثاني (آكل اللحوم).","المحللات زي البكتيريا والفطريات بتحلل الكائنات الميتة."],"questions":[{"q":"السلسلة الغذائية تبدأ بـ:","options":["المستهلك الأول","المنتج","المحلل"],"correct":1},{"q":"في سلسلة: عشب - أرنب - ثعلب، المنتج هو:","options":["العشب","الأرنب","الثعلب"],"correct":0},{"q":"في نفس السلسلة، المستهلك الثاني هو:","options":["العشب","الأرنب","الثعلب"],"correct":2},{"q":"من المحللات في النظام البيئي:","options":["البكتيريا والفطريات","الأرانب","الأشجار"],"correct":0}]},{"id":"g6-s-9","title":"المحاليل والذوبان","notes":["المحلول = مذيب + مادة مذابة. في ماء السكر: الماء مذيب والسكر مذاب.","الملح والسكر بيذوبوا في الماء.","لو بخرنا المحلول، المادة المذابة بتفضل في القاع."],"questions":[{"q":"في محلول السكر والماء، المذيب هو:","options":["السكر","الماء","الهواء"],"correct":1},{"q":"المادة المذابة في محلول الملح والماء:","options":["الملح","الماء","البخار"],"correct":0},{"q":"عند تبخير محلول الملح يتبقى:","options":["ماء","ملح","سكر"],"correct":1},{"q":"المحلول يتكون من:","options":["مذيب ومادة مذابة","ماء وملح فقط","سائلين"],"correct":0}]}]},{"id":"ss","name":"الدراسات الاجتماعية","emoji":"🌍","color":"#D97B4F","lessons":[{"id":"g6-ss-1","title":"موقع الوطن العربي وأهميته","notes":["الوطن العربي 22 دولة، بيقع في قارتين: آسيا وأفريقيا.","بيحده البحر المتوسط شمالًا، والمحيط الأطلنطي غربًا، والبحر الأحمر والبحر العربي شرقًا وجنوبًا.","موقعه في وسط العالم بين القارات الثلاث أعطاه أهمية تجارية كبيرة."],"questions":[{"q":"عدد الدول العربية:","options":["18","22","25"],"correct":1},{"q":"يقع الوطن العربي في قارتي:","options":["آسيا وأفريقيا","أوروبا وآسيا","أفريقيا وأوروبا"],"correct":0},{"q":"المحيط الذي يحد الوطن العربي غربًا:","options":["الأطلنطي","الهندي","المتجمد"],"correct":0},{"q":"أطول نهر في الوطن العربي:","options":["النيل","الفرات","دجلة"],"correct":0}]},{"id":"g6-ss-2","title":"تضاريس الوطن العربي","notes":["التضاريس هي أشكال سطح الأرض: جبال، هضاب، سهول، صحاري.","أعلى قمة في الوطن العربي جبل طوبقال في المغرب.","أكبر صحراء في العالم هي الصحراء الكبرى في أفريقيا."],"questions":[{"q":"أعلى قمة جبلية في الوطن العربي:","options":["جبل طوبقال","جبل موسى","جبل سيناء"],"correct":0},{"q":"أكبر صحارى العالم وتقع في الوطن العربي:","options":["الصحراء الكبرى","صحراء الربع الخالي","صحراء سيناء"],"correct":0},{"q":"من أشكال التضاريس:","options":["الجبال والهضاب","الرياح والأمطار","الأنهار فقط"],"correct":0},{"q":"السهول هي أرض:","options":["مرتفعة شديدة الانحدار","منبسطة قليلة الارتفاع","مغطاة بالثلوج"],"correct":1}]},{"id":"g6-ss-3","title":"المناخ والنبات الطبيعي","notes":["معظم الوطن العربي مناخه صحراوي جاف وقليل المطر.","المناطق الساحلية والمرتفعات فيها مطر أكتر ونبات طبيعي أكتر.","النبات الطبيعي بيختلف حسب كمية المطر: أعشاب، شجيرات، نخيل."],"questions":[{"q":"مناخ معظم الوطن العربي:","options":["صحراوي جاف","ممطر بارد","استوائي رطب"],"correct":0},{"q":"النبات الطبيعي يعتمد على:","options":["كمية المطر","عدد السكان","شكل الحدود"],"correct":0},{"q":"أكثر المناطق مطرًا في الوطن العربي:","options":["المرتفعات والسواحل","وسط الصحراء","الوديان الجافة"],"correct":0},{"q":"من النباتات التي تنمو في المناطق الجافة:","options":["النخيل","البلوط","التفاح"],"correct":0}]},{"id":"g6-ss-4","title":"الموارد المعدنية ومصادر الطاقة","notes":["النفط والغاز الطبيعي أهم مصادر الطاقة في الوطن العربي.","دول الخليج العربي من أكبر مناطق إنتاج النفط في العالم.","المغرب من أكبر منتجي الفوسفات، ومصر فيها الغاز الطبيعي والحديد."],"questions":[{"q":"أهم مصادر الطاقة في الوطن العربي:","options":["النفط والغاز الطبيعي","الفحم الحجري فقط","الخشب"],"correct":0},{"q":"النفط يوجد بكثرة في منطقة:","options":["الخليج العربي","الصحراء الغربية","جبال لبنان"],"correct":0},{"q":"الفوسفات من أهم المعادن في:","options":["المغرب","السودان","الصومال"],"correct":0},{"q":"من الموارد المعدنية:","options":["الحديد","القمح","القطن"],"correct":0}]},{"id":"g6-ss-5","title":"الزراعة والثروة الحيوانية والسياحة","notes":["الزراعة بتحتاج أرض خصبة ومياه ودرجة حرارة مناسبة.","الثروة السمكية بتركز على السواحل والبحار والأنهار.","السياحة في مصر والوطن العربي من أهم مصادر الدخل، وبتركز على الآثار والمناظر الطبيعية."],"questions":[{"q":"من أهم شروط الزراعة:","options":["المياه والأرض الخصبة","الثلج","الجبال العالية"],"correct":0},{"q":"الثروة السمكية ترتبط بـ:","options":["السواحل والبحار","الصحاري","الجبال"],"correct":0},{"q":"السياحة في مصر تعتمد على:","options":["الآثار والمناظر الطبيعية","الفحم","الغابات"],"correct":0},{"q":"من أهم المحاصيل الزراعية في الوطن العربي:","options":["القمح","الشاي","المطاط"],"correct":0}]},{"id":"g6-ss-6","title":"الخلفاء الراشدون","notes":["الخلفاء الراشدون أربعة: أبو بكر، عمر، عثمان، علي.","أبو بكر الصديق أول الخليفة، وعمر بن الخطاب أنشأ التاريخ الهجري.","عثمان بن عفان أنشأ أول أسطول بحري، وعمرو بن العاص فتح مصر."],"questions":[{"q":"أول الخلفاء الراشدين:","options":["عمر بن الخطاب","أبو بكر الصديق","علي بن أبي طالب"],"correct":1},{"q":"عدد الخلفاء الراشدين:","options":["3","4","5"],"correct":1},{"q":"الذي فتح مصر من الخلفاء الراشدين:","options":["عمرو بن العاص","خالد بن الوليد","سعد بن أبي وقاص"],"correct":0},{"q":"أول من أنشأ أسطولًا بحريًا للمسلمين:","options":["عثمان بن عفان","علي بن أبي طالب","عمر بن الخطاب"],"correct":0}]},{"id":"g6-ss-7","title":"الدولة الأموية والعباسية","notes":["الدولة الأموية أسسها معاوية بن أبي سفيان، وعاصمتها دمشق.","الدولة العباسية عاصمتها بغداد، وازدهرت فيها العلوم والترجمة.","من أشهر الخلفاء العباسيين هارون الرشيد."],"questions":[{"q":"عاصمة الدولة الأموية:","options":["دمشق","بغداد","القاهرة"],"correct":0},{"q":"عاصمة الدولة العباسية:","options":["دمشق","بغداد","مكة"],"correct":1},{"q":"مؤسس الدولة الأموية:","options":["معاوية بن أبي سفيان","هارون الرشيد","أبو العباس السفاح"],"correct":0},{"q":"من أشهر خلفاء الدولة العباسية:","options":["هارون الرشيد","معاوية","عمرو بن العاص"],"correct":0}]}]},{"id":"ar","name":"اللغة العربية","emoji":"📖","color":"#E0A02C","lessons":[{"id":"g6-ar-1","title":"النكرة والمعرفة","notes":["النكرة: اسم مش معروف، زي: كتاب، ولد.","المعرفة: اسم معروف، زي: الكتاب، محمد، هذا.","بنعرّف النكرة بإضافة (ال) أو بالإضافة أو غيرها."],"questions":[{"q":"كلمة (كتاب) اسم نكرة، لتعريفها نضع:","options":["ال قبلها","تان في آخرها","حرف جر بعدها"],"correct":0},{"q":"أي الكلمات الآتية معرفة؟","options":["مدرسة","المدرسة","مدارس"],"correct":1},{"q":"الاسم النكرة هو:","options":["قلم","القلم","هذا"],"correct":0},{"q":"أسماء الإشارة والضمائر من:","options":["المعارف","النكرات","الأفعال"],"correct":0}]},{"id":"g6-ar-2","title":"أنواع المعارف","notes":["المعارف: العلم، الضمير، اسم الإشارة، الاسم الموصول، المعرف بأل، المضاف إلى معرفة.","(محمد) علم، (هو) ضمير، (هذا) اسم إشارة، (الذي) اسم موصول.","الاسم المضاف إلى معرفة بيبقى معرفة، زي: كتاب محمد."],"questions":[{"q":"كلمة (محمد) نوعها:","options":["علم","اسم إشارة","اسم موصول"],"correct":0},{"q":"كلمة (الذي) نوعها:","options":["اسم موصول","ضمير","علم"],"correct":0},{"q":"أي الكلمات الآتية من أسماء الإشارة؟","options":["هذا","الذي","هو"],"correct":0},{"q":"(كتاب محمد) اسم:","options":["نكرة","معرفة بالإضافة","فعل"],"correct":1}]},{"id":"g6-ar-3","title":"المبتدأ والخبر","notes":["الجملة الاسمية بتبدأ باسم: المبتدأ + الخبر.","أنواع الخبر: مفرد، جملة، شبه جملة.","في (السماء صافية) الخبر مفرد، وفي (في البيت رجل) الخبر شبه جملة."],"questions":[{"q":"في جملة (السماء صافية)، كلمة (صافية) خبر:","options":["مفرد","جملة","شبه جملة"],"correct":0},{"q":"في جملة (في البيت رجل)، الخبر:","options":["مفرد","شبه جملة","جملة فعلية"],"correct":1},{"q":"أنواع الخبر هي:","options":["مفرد وجملة وشبه جملة","مفرد فقط","اسم وفعل وحرف"],"correct":0},{"q":"الجملة الاسمية تبدأ بـ:","options":["فعل","اسم","حرف"],"correct":1}]},{"id":"g6-ar-4","title":"كان وأخواتها","notes":["كان وأخواتها بترفع المبتدأ (اسمها) وتنصب الخبر (خبرها).","أخواتها: أصبح، أمسى، ظل، بات، صار، ليس، ما زال.","مثال: كان الجو جميلًا، فكلمة (جميلًا) خبر كان منصوب."],"questions":[{"q":"في (كان الجو جميلًا)، كلمة (جميلًا) خبر كان:","options":["مرفوع","منصوب","مجرور"],"correct":1},{"q":"أي الأفعال الآتية من أخوات كان؟","options":["أصبح","إنّ","كأنّ"],"correct":0},{"q":"كان وأخواتها ترفع:","options":["المبتدأ","الخبر","الفاعل"],"correct":0},{"q":"من أخوات كان:","options":["ليس","ليت","لعل"],"correct":0}]},{"id":"g6-ar-5","title":"إن وأخواتها","notes":["إن وأخواتها بتنصب المبتدأ (اسمها) وترفع الخبر (خبرها).","أخواتها: إن، أن، كأن، لكن، ليت، لعل.","مثال: إن العلم نور. (العلم) اسم إن منصوب."],"questions":[{"q":"في (إن العلمَ نورٌ)، كلمة (العلمَ) اسم إن:","options":["منصوب","مرفوع","مجرور"],"correct":0},{"q":"أي الحروف الآتية من أخوات إن؟","options":["ليت","كان","أصبح"],"correct":0},{"q":"إن وأخواتها ترفع:","options":["الخبر","الاسم","المبتدأ"],"correct":0},{"q":"من أخوات إن:","options":["كأن","ظل","بات"],"correct":0}]},{"id":"g6-ar-6","title":"الأسماء الخمسة","notes":["الأسماء الخمسة: أب، أخ، حم، فو، ذو.","بترفع بالواو: جاء أبوك، وتنصب بالألف: رأيت أباك، وتجر بالياء: سلمت على أبيك.","شرطها إنها تكون مضافة لغير ياء المتكلم."],"questions":[{"q":"الأسماء الخمسة تُرفع بـ:","options":["الواو","الألف","الياء"],"correct":0},{"q":"أي الكلمات من الأسماء الخمسة؟","options":["أخ","ابن","بنت"],"correct":0},{"q":"في (رأيت أباك)، كلمة (أباك) منصوبة بـ:","options":["الألف","الواو","الياء"],"correct":0},{"q":"الأسماء الخمسة تُجر بـ:","options":["الياء","الألف","الواو"],"correct":0}]},{"id":"g6-ar-7","title":"الهمزة المتوسطة","notes":["بنكتب الهمزة المتوسطة على حرف حسب أقوى الحركتين.","أقوى الحركات: الكسرة، ثم الضمة، ثم الفتحة، ثم السكون.","الكسرة تليق بالياء (سُئل)، والضمة تليق بالواو (مؤمن)، والفتحة تليق بالألف (سأل)."],"questions":[{"q":"في كلمة (سُئل) كُتبت الهمزة على الياء لأن حركتها:","options":["الكسرة","الفتحة","الضمة"],"correct":0},{"q":"في كلمة (مؤمن) كُتبت الهمزة على الواو لأن:","options":["الضمة أقوى","الفتحة أقوى","السكون أقوى"],"correct":0},{"q":"أقوى الحركات هي:","options":["الكسرة","الفتحة","السكون"],"correct":0},{"q":"في كلمة (سأل) كُتبت الهمزة على:","options":["الألف","الياء","الواو"],"correct":0}]}]},{"id":"en","name":"English","emoji":"🔤","color":"#59B85A","lessons":[{"id":"g6-en-1","title":"Present Perfect","notes":["Form: have / has + past participle (V3).","We use it for actions that finished and still matter now.","He has eaten lunch. They have lived here for five years."],"questions":[{"q":"He has ...... his lunch.","options":["eat","ate","eaten"],"correct":2},{"q":"They have ...... here for five years.","options":["live","lived","living"],"correct":1},{"q":"I ...... seen this film before.","options":["have","has","am"],"correct":0},{"q":"Which is correct?","options":["She have finished","She has finished","She has finish"],"correct":1}]},{"id":"g6-en-2","title":"Future with will","notes":["Form: will + base verb. I will travel tomorrow.","Negative: will not = won't.","Question: Will you come? Yes, I will."],"questions":[{"q":"I think it ...... rain tomorrow.","options":["will","was","has"],"correct":0},{"q":"The negative of \"will\" is:","options":["willn't","won't","not will"],"correct":1},{"q":"...... you come with us?","options":["Will","Do","Are"],"correct":0},{"q":"She ...... visit her grandmother next week.","options":["will","wills","willed"],"correct":0}]},{"id":"g6-en-3","title":"Irregular Verbs (V3)","notes":["Some verbs change in the past participle: go - went - gone.","eat - ate - eaten, write - wrote - written.","take - took - taken, see - saw - seen."],"questions":[{"q":"The past participle (V3) of \"go\" is:","options":["goed","gone","went"],"correct":1},{"q":"The V3 of \"write\" is:","options":["wrote","written","writed"],"correct":1},{"q":"The V3 of \"take\" is:","options":["taken","took","taked"],"correct":0},{"q":"The V3 of \"see\" is:","options":["saw","seen","seed"],"correct":1}]},{"id":"g6-en-4","title":"Connectors","notes":["We use First, Next, Then, Finally to order steps.","First, wash your hands. Next, add the water.","They make writing clear and easy to follow."],"questions":[{"q":"...... , wash your hands. (the first step)","options":["Finally","First","Then"],"correct":1},{"q":"We use ...... for the last step.","options":["Finally","First","Next"],"correct":0},{"q":"Which word orders steps?","options":["Then","Because","But"],"correct":0},{"q":"First, Next, ...... , Finally.","options":["Then","So","Or"],"correct":0}]},{"id":"g6-en-5","title":"Requests and Offers","notes":["Requests: Could you help me, please? Can I have some water?","Offers: Would you like some tea? Shall I open the window?","We answer: Yes, please. No, thank you."],"questions":[{"q":"...... you help me, please?","options":["Could","Are","Do"],"correct":0},{"q":"Would you like some tea? This is an:","options":["offer","order","apology"],"correct":0},{"q":"...... I open the window? (an offer)","options":["Shall","Am","Have"],"correct":0},{"q":"The polite answer to an offer is:","options":["Yes, please","Give me","No"],"correct":0}]},{"id":"g6-en-6","title":"Environment and Community","notes":["Words: environment, pollution, recycle, rubbish, save water, plant trees.","We should recycle paper and plastic to protect the environment.","Pollution harms air, water and people."],"questions":[{"q":"We should ...... paper and plastic.","options":["recycle","throw","burn"],"correct":0},{"q":"...... harms air and water.","options":["Pollution","Planting","Recycling"],"correct":0},{"q":"To save water we should:","options":["turn off the tap","leave it open","wash the street"],"correct":0},{"q":"Planting trees helps the environment because:","options":["they clean the air","they make rubbish","they use water"],"correct":0}]}]},{"id":"rel","name":"التربية الدينية","emoji":"🕌","color":"#8E7CC3","lessons":[{"id":"g6-rel-1","title":"أركان الإسلام والإيمان","notes":["أركان الإسلام خمسة، وأركان الإيمان ستة.","أركان الإسلام: الشهادتان، الصلاة، الزكاة، الصوم، الحج.","أركان الإيمان: الله، ملائكته، كتبه، رسله، اليوم الآخر، القدر."],"questions":[{"q":"عدد أركان الإسلام:","options":["5","6","7"],"correct":0},{"q":"عدد أركان الإيمان:","options":["5","6","4"],"correct":1},{"q":"الإيمان بالكتب من:","options":["أركان الإيمان","أركان الإسلام","سنن الصلاة"],"correct":0},{"q":"الزكاة هي الركن:","options":["الثالث من أركان الإسلام","الأول","الخامس"],"correct":0}]},{"id":"g6-rel-2","title":"الرحمة والرفق","notes":["الرحمة خُلق عظيم، والله رفيق يحب الرفق.","الرحمة تشمل الناس والحيوان والنبات.","الرفق بالحيوان: نطعمه ولا نؤذيه ولا نحمّله فوق طاقته."],"questions":[{"q":"الرفق بالحيوان يعني:","options":["إطعامه والرحمة به","ضربه","حبسه دايمًا"],"correct":0},{"q":"من صور الرحمة:","options":["مساعدة المحتاج","السخرية من الناس","إيذاء الحيوان"],"correct":0},{"q":"الرحمة تشمل:","options":["الناس والحيوان","الناس فقط","الحيوان فقط"],"correct":0},{"q":"الرفق من صفات:","options":["المؤمن","الغني فقط","القوي فقط"],"correct":0}]},{"id":"g6-rel-3","title":"الأخوة في الدين","notes":["المسلم للمسلم كالبنيان يشد بعضه بعضًا.","من حقوق الأخوة: السلام، والنصيحة، والمساعدة، وحفظ الغيبة.","الإحسان إلى الجار وصلة الرحم من الأخوة أيضًا."],"questions":[{"q":"من حقوق الأخوة بين المسلمين:","options":["إفشاء السلام والمساعدة","السخرية","التجاهل"],"correct":0},{"q":"صلة الرحم معناها:","options":["زيارة الأقارب والإحسان إليهم","قطع الكلام","الابتعاد عنهم"],"correct":0},{"q":"الإحسان إلى الجار من:","options":["الأخوة في الدين","الواجبات المدرسية","العادات فقط"],"correct":0},{"q":"الغيبة هي:","options":["ذكر الإنسان بما يكره","مساعدة الناس","السلام عليهم"],"correct":0}]},{"id":"g6-rel-4","title":"التقوى والعمل الصالح","notes":["التقوى: فعل الطاعات وترك المعاصي.","العمل الصالح: كل عمل يقربنا إلى الله وينفع الناس.","التقوى بيقويها الإخلاص والاستمرار على الطاعة."],"questions":[{"q":"التقوى معناها:","options":["فعل الطاعات وترك المعاصي","الصيام فقط","كثرة الكلام"],"correct":0},{"q":"العمل الصالح هو:","options":["ما يقرب إلى الله وينفع الناس","ما يعجب الناس فقط","ما يجلب مالًا"],"correct":0},{"q":"من الأعمال الصالحة:","options":["الصدقة","الكذب","الغيبة"],"correct":0},{"q":"أفضل الأعمال إلى الله:","options":["أدومها وإن قل","أصعبها فقط","أغلاها"],"correct":0}]},{"id":"g6-rel-5","title":"الصلاة","notes":["الصلاة هي الركن الثاني من أركان الإسلام.","الصلوات المفروضة خمس في اليوم والليلة.","الوضوء شرط للصلاة، والمسلم يبدأ صلاته بالنية والتكبير."],"questions":[{"q":"عدد الصلوات المفروضة في اليوم:","options":["3","5","7"],"correct":1},{"q":"صلاة الفجر عدد ركعاتها:","options":["2","3","4"],"correct":0},{"q":"شرط للصلاة قبل أن تبدأ:","options":["الوضوء","الأكل","النوم"],"correct":0},{"q":"الصلاة هي الركن:","options":["الأول","الثاني","الرابع"],"correct":1}]}]}]}],"shop":[{"id":"tree","name":"شجرة","emoji":"🌳","price":10},{"id":"flowers","name":"حديقة ورد","emoji":"🌷","price":12},{"id":"toy","name":"لعبة","emoji":"🧸","price":15},{"id":"swing","name":"مرجيحة","emoji":"🎠","price":15},{"id":"pet","name":"حيوان أليف","emoji":"🐱","price":20},{"id":"car","name":"عربية","emoji":"🚗","price":25},{"id":"house","name":"بيت","emoji":"🏠","price":30},{"id":"fountain","name":"نافورة","emoji":"⛲","price":40},{"id":"plane","name":"طيارة","emoji":"✈️","price":45},{"id":"castle","name":"قلعة","emoji":"🏰","price":60}],"badges":[{"id":"first","name":"أول درس","emoji":"🎓","hint":"خليها أول درس تخلصيه"},{"id":"five","name":"5 دروس","emoji":"⭐","hint":"خمس دروس خلصتيها"},{"id":"ten","name":"10 دروس","emoji":"🏆","hint":"عشر دروس خلصتيها"},{"id":"coins100","name":"100 عملة","emoji":"💰","hint":"اجمعي 100 عملة"},{"id":"coins300","name":"300 عملة","emoji":"👑","hint":"اجمعي 300 عملة"},{"id":"week","name":"7 أيام متتالية","emoji":"🔥","hint":"اللعبي 7 أيام ورا بعض"},{"id":"buy","name":"أول شراء","emoji":"🛍️","hint":"اشتري أول حاجة من المتجر"},{"id":"duel","name":"تحدي الأختين","emoji":"🤝","hint":"خلصي تحدي على نفس الفون"},{"id":"subject","name":"مادة كاملة","emoji":"📚","hint":"خلصي كل دروس مادة واحدة"}]};</script>
+<script>
+/* تحدي الأختين: لعبة مذاكرة للصف الثالث والسادس الابتدائي. كل حاجة في الملف ده، وشغالة من غير نت. */
+(function () {
+    'use strict';
+
+    var DATA = window.__SG_DATA__;
+    var GRADES = DATA.grades;
+    var SHOP = DATA.shop;
+    var BADGES = DATA.badges;
+    var KEY = 'sg.save.v1';
+
+    function emptyProfile(name) {
+        return { name: name, coins: 0, stars: {}, items: [], badges: [], lastGift: '', lastDay: '', streak: 0, answered: 0, correct: 0, duels: 0 };
+    }
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+    var storageOk = true;
+
+    function mergeProfile(p, name) {
+        var base = emptyProfile(name);
+        if (!p || typeof p !== 'object') return base;
+        for (var k in base) {
+            if (p[k] === undefined) p[k] = base[k];
+        }
+        if (typeof p.name !== 'string' || !p.name) p.name = name;
+        if (!Array.isArray(p.items)) p.items = [];
+        if (!Array.isArray(p.badges)) p.badges = [];
+        if (!p.stars || typeof p.stars !== 'object') p.stars = {};
+        return p;
+    }
+
+    function load() {
+        try {
+            var raw = window.localStorage.getItem(KEY);
+            if (!raw) return { g3: emptyProfile('الصغيرة'), g6: emptyProfile('الكبيرة'), sound: true };
+            var p = JSON.parse(raw);
+            return { g3: mergeProfile(p.g3, 'الصغيرة'), g6: mergeProfile(p.g6, 'الكبيرة'), sound: p.sound !== false };
+        } catch (e) {
+            storageOk = false;
+            return { g3: emptyProfile('الصغيرة'), g6: emptyProfile('الكبيرة'), sound: true };
+        }
+    }
+
+    var save = load();
+
+    function persist() {
+        try {
+            window.localStorage.setItem(KEY, JSON.stringify(save));
+            storageOk = true;
+        } catch (e) {
+            storageOk = false;
+        }
+    }
+
+    var view = 'home';
+    var pid = 'g3';
+    var subjectId = '';
+    var lessonId = '';
+    var run = null;
+    var result = null;
+    var duel = null;
+    var duelScore = null;
+    var burst = 0;
+
+    /* ---------- helpers ---------- */
+    function gradeOf(id) {
+        for (var i = 0; i < GRADES.length; i++) {
+            if (GRADES[i].id === id) return GRADES[i];
+        }
+        return GRADES[0];
+    }
+    function lessonsOf(id) {
+        var out = [];
+        var g = gradeOf(id);
+        g.subjects.forEach(function (s) {
+            s.lessons.forEach(function (l) { out.push(l); });
+        });
+        return out;
+    }
+    function starsOf(p) {
+        var total = 0;
+        for (var k in p.stars) total += p.stars[k] || 0;
+        return total;
+    }
+    function doneOf(p) {
+        var n = 0;
+        for (var k in p.stars) if ((p.stars[k] || 0) > 0) n++;
+        return n;
+    }
+    function dayKey(offset) {
+        var d = new Date(Date.now() + (offset || 0) * 86400000);
+        try {
+            return d.toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+        } catch (e) {
+            return d.toISOString().slice(0, 10);
+        }
+    }
+    function shuffle(list) {
+        var arr = list.slice();
+        for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = arr[i];
+            arr[i] = arr[j];
+            arr[j] = t;
+        }
+        return arr;
+    }
+    function randomQs(id, n) {
+        var pool = [];
+        lessonsOf(id).forEach(function (l) {
+            l.questions.forEach(function (q) { pool.push(q); });
+        });
+        return shuffle(pool).slice(0, n);
+    }
+    function withBadges(p, id) {
+        var done = doneOf(p);
+        var full = gradeOf(id).subjects.some(function (s) {
+            return s.lessons.every(function (l) { return (p.stars[l.id] || 0) > 0; });
+        });
+        var earned = [];
+        if (done >= 1) earned.push('first');
+        if (done >= 5) earned.push('five');
+        if (done >= 10) earned.push('ten');
+        if (p.coins >= 100) earned.push('coins100');
+        if (p.coins >= 300) earned.push('coins300');
+        if (p.streak >= 7) earned.push('week');
+        if (p.items.length >= 1) earned.push('buy');
+        if (p.duels >= 1) earned.push('duel');
+        if (full) earned.push('subject');
+        earned.forEach(function (b) {
+            if (p.badges.indexOf(b) === -1) p.badges.push(b);
+        });
+        return p;
+    }
+    function touchDay(p) {
+        var today = dayKey();
+        if (p.lastDay === today) return p;
+        p.streak = p.lastDay === dayKey(-1) ? p.streak + 1 : 1;
+        p.lastDay = today;
+        return p;
+    }
+    function esc(text) {
+        return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function change(id, fn) {
+        save[id] = fn(save[id]);
+        persist();
+    }
+
+    /* ---------- sound ---------- */
+    var audioCtx = null;
+    function play(kind) {
+        if (!save.sound) return;
+        try {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+            var notes = kind === 'ok' ? [660, 880] : kind === 'no' ? [320, 240] : kind === 'coin' ? [880, 1180] : [523, 659, 784, 1047];
+            notes.forEach(function (freq, idx) {
+                var osc = audioCtx.createOscillator();
+                var gain = audioCtx.createGain();
+                var at = audioCtx.currentTime + idx * 0.12;
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.0001, at);
+                gain.gain.exponentialRampToValueAtTime(0.16, at + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(at);
+                osc.stop(at + 0.2);
+            });
+        } catch (e) {
+            /* الصوت تحسين، اللعبة شغالة من غيره */
+        }
+    }
+
+    /* ---------- pieces ---------- */
+    function mascot(size) {
+        return '<svg class="sg-mascot" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' +
+            '<defs><linearGradient id="sgStarGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE066"/><stop offset="100%" stop-color="#FFB020"/></linearGradient></defs>' +
+            '<path d="M50 7l12 25 27 4-20 19 5 27-24-13-24 13 5-27L11 36l27-4z" fill="url(#sgStarGrad)" stroke="#E39A00" stroke-width="3" stroke-linejoin="round"/>' +
+            '<circle cx="40" cy="47" r="4.5" fill="#3B2A00"/><circle cx="60" cy="47" r="4.5" fill="#3B2A00"/>' +
+            '<path d="M40 58q10 9 20 0" stroke="#3B2A00" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>';
+    }
+
+    function confetti(seed) {
+        var colors = ['#FF7AA2', '#6C5CE7', '#3ED598', '#FFC94A', '#4C8DE0', '#FFA45C'];
+        var out = '<div class="sg-confetti" aria-hidden="true">';
+        for (var i = 0; i < 22; i++) {
+            out += '<span style="left:' + ((i * 4.4 + (seed % 9)) % 100) + '%;background:' + colors[i % colors.length] + ';animation-delay:' + (i % 8) * 0.06 + 's"></span>';
+        }
+        return out + '</div>';
+    }
+
+    function bar(title, backAct) {
+        var p = save[pid];
+        return '<div class="sg-bar">' +
+            (backAct ? '<button type="button" class="sg-back" data-act="' + backAct + '" aria-label="رجوع">›</button>' : '<span class="sg-bar-icon">' + gradeOf(pid).avatar + '</span>') +
+            '<div class="sg-bar-title">' + esc(title) + '</div>' +
+            '<div class="sg-bar-stats"><span class="sg-coin">🪙 ' + p.coins + '</span><span class="sg-star">⭐ ' + starsOf(p) + '</span></div>' +
+            '</div>';
+    }
+
+    /* ---------- views ---------- */
+    function homeView() {
+        var p3 = save.g3;
+        var p6 = save.g6;
+        var today = dayKey();
+        function card(g, p) {
+            return '<div class="sg-player sg-player-' + g.id + '">' +
+                '<div class="sg-player-avatar">' + g.avatar + '</div>' +
+                '<input class="sg-name" data-name="' + g.id + '" value="' + esc(p.name) + '" maxlength="12" aria-label="اسم لاعبة ' + esc(g.short) + '">' +
+                '<div class="sg-player-grade">' + esc(g.name) + '</div>' +
+                '<div class="sg-player-stats"><span>🪙 ' + p.coins + '</span><span>⭐ ' + starsOf(p) + '</span><span>📚 ' + doneOf(p) + ' درس</span></div>' +
+                '<button type="button" class="sg-btn sg-btn-main" data-act="profile" data-pid="' + g.id + '">العب</button>' +
+                '</div>';
+        }
+        return '<div class="sg-screen">' +
+            '<div class="sg-hero">' +
+            '<span class="sg-spark sg-spark-1">✦</span><span class="sg-spark sg-spark-2">✦</span><span class="sg-spark sg-spark-3">✦</span>' +
+            mascot(66) +
+            '<h2 class="sg-hero-title">مين هتجمع نجوم أكتر النهاردة؟</h2>' +
+            '<p class="sg-hero-sub">اختاري لاعبة، افتحي درس، اقراي الشرح، وبعدها جاوبي. كل إجابة صح بتجيب عملات، والعملات بتشتري بيها حاجات لعالمك.</p>' +
+            '</div>' +
+            '<div class="sg-players">' + card(GRADES[0], p3) + card(GRADES[1], p6) + '</div>' +
+            '<div class="sg-tiles">' +
+            '<button type="button" class="sg-tile" data-act="duel"><span>🤝</span><b>تحدي الأختين</b><small>العبوا الاتنين على نفس الفون</small></button>' +
+            '<button type="button" class="sg-tile" data-act="shop"><span>🛍️</span><b>المتجر</b><small>اشتري حاجات لعالمك</small></button>' +
+            '<button type="button" class="sg-tile" data-act="world"><span>🏡</span><b>عالمي</b><small>شوفي اللي بنيتيه</small></button>' +
+            '<button type="button" class="sg-tile" data-act="badges"><span>🏅</span><b>الشارات</b><small>' + save[pid].badges.length + ' من ' + BADGES.length + '</small></button>' +
+            '</div>' +
+            '<div class="sg-gift">' +
+            '<button type="button" class="sg-btn ' + (save[pid].lastGift === today ? 'sg-btn-ghost' : 'sg-btn-gift') + '" data-act="gift"' + (save[pid].lastGift === today ? ' disabled' : '') + '>🎁 ' + (save[pid].lastGift === today ? 'خدي هديتك بكرة' : 'هدية النهاردة (+10 عملات)') + '</button>' +
+            '<button type="button" class="sg-btn sg-btn-ghost" data-act="sound">' + (save.sound ? '🔊 الصوت شغال' : '🔇 الصوت مقفول') + '</button>' +
+            '</div>' +
+            (storageOk ? '' : '<p class="sg-small" style="text-align:center;margin-top:10px">مش قادرين نحفظ التقدم على الفون ده. جرّبي تفتحي الملف من متصفح تاني (مش من جوه واتساب).</p>') +
+            '</div>';
+    }
+
+    function subjectsView() {
+        var g = gradeOf(pid);
+        var p = save[pid];
+        var out = '<div class="sg-screen">' + bar(p.name + ' · ' + g.name, 'home') + '<div class="sg-subjects">';
+        g.subjects.forEach(function (s) {
+            var total = s.lessons.length;
+            var done = s.lessons.filter(function (l) { return (p.stars[l.id] || 0) > 0; }).length;
+            var pct = total ? Math.round((done / total) * 100) : 0;
+            out += '<button type="button" class="sg-subject" style="border-color:' + s.color + '" data-act="subject" data-sid="' + s.id + '">' +
+                '<span class="sg-subject-emoji">' + s.emoji + '</span>' +
+                '<span class="sg-subject-name">' + esc(s.name) + '</span>' +
+                '<span class="sg-subject-count">' + done + ' / ' + total + ' دروس</span>' +
+                '<span class="sg-progress"><span style="width:' + pct + '%;background:' + s.color + '"></span></span>' +
+                '</button>';
+        });
+        return out + '</div></div>';
+    }
+
+    function currentSubject() {
+        var g = gradeOf(pid);
+        for (var i = 0; i < g.subjects.length; i++) if (g.subjects[i].id === subjectId) return g.subjects[i];
+        return null;
+    }
+    function currentLesson() {
+        var s = currentSubject();
+        if (!s) return null;
+        for (var i = 0; i < s.lessons.length; i++) if (s.lessons[i].id === lessonId) return s.lessons[i];
+        return null;
+    }
+
+    function lessonsView() {
+        var s = currentSubject();
+        if (!s) return subjectsView();
+        var p = save[pid];
+        var out = '<div class="sg-screen">' + bar(s.emoji + ' ' + s.name, 'subjects') + '<div class="sg-lessons">';
+        s.lessons.forEach(function (l, index) {
+            var got = p.stars[l.id] || 0;
+            out += '<button type="button" class="sg-lesson" data-act="lesson" data-lid="' + l.id + '">' +
+                '<span class="sg-lesson-num" style="background:' + s.color + '">' + (index + 1) + '</span>' +
+                '<span class="sg-lesson-body"><b>' + esc(l.title) + '</b><small>' + l.questions.length + ' أسئلة · شرح قبل اللعب</small></span>' +
+                '<span class="sg-lesson-stars">' + (got ? new Array(got + 1).join('⭐') : '▶️') + '</span>' +
+                '</button>';
+        });
+        return out + '</div></div>';
+    }
+
+    function prepView() {
+        var l = currentLesson();
+        if (!l) return lessonsView();
+        var notes = l.notes.map(function (n) {
+            return '<li><span class="sg-note-check">✓</span><span>' + esc(n) + '</span></li>';
+        }).join('');
+        return '<div class="sg-screen">' + bar('قبل ما نبدأ', 'lessons') +
+            '<div class="sg-prep">' +
+            '<h3 class="sg-prep-title">' + esc(l.title) + '</h3>' +
+            '<p class="sg-prep-label">اقري دي الأول، وبعدها يلا نلعب 👇</p>' +
+            '<ul class="sg-notes">' + notes + '</ul>' +
+            '<button type="button" class="sg-btn sg-btn-main sg-btn-big" data-act="start">فهمت، يلا نلعب 🚀</button>' +
+            '</div></div>';
+    }
+
+    function quizView() {
+        if (!run) return lessonsView();
+        var q = run.qs[run.i];
+        var s = currentSubject();
+        var dots = '';
+        for (var d = 0; d < run.qs.length; d++) {
+            dots += '<span class="sg-dot' + (d < run.i ? ' sg-dot-done' : '') + (d === run.i ? ' sg-dot-now' : '') + '"></span>';
+        }
+        var opts = q.options.map(function (option, index) {
+            var cls = 'sg-option';
+            if (run.picked !== null) {
+                if (index === q.correct) cls += ' sg-option-right';
+                else if (index === run.picked) cls += ' sg-option-wrong';
+            }
+            return '<button type="button" class="' + cls + '" data-act="answer" data-i="' + index + '"' + (run.picked !== null ? ' disabled' : '') + '>' + esc(option) + '</button>';
+        }).join('');
+        var feedback = '';
+        if (run.picked !== null) {
+            var ok = run.picked === q.correct;
+            feedback = '<div class="sg-feedback ' + (ok ? 'sg-feedback-ok' : 'sg-feedback-no') + '">' +
+                (ok ? 'صح! 🎉 +2 عملات' : 'قربت! الإجابة الصح: <b>' + esc(q.options[q.correct]) + '</b>') + '</div>' +
+                '<button type="button" class="sg-btn sg-btn-main sg-btn-big" data-act="next">' +
+                (run.i + 1 < run.qs.length ? 'السؤال اللي بعده ←' : 'خلصت الدرس ✅') + '</button>';
+        }
+        return '<div class="sg-screen">' + bar(s ? s.name : '', 'lessons') +
+            '<div class="sg-dots">' + dots + '</div>' +
+            '<div class="sg-question">' + (burst > 0 ? confetti(burst) : '') +
+            '<div class="sg-qcount">سؤال ' + (run.i + 1) + ' من ' + run.qs.length + '</div>' +
+            '<div class="sg-qtext">' + esc(q.q) + '</div>' +
+            '<div class="sg-options">' + opts + '</div>' + feedback +
+            '</div></div>';
+    }
+
+    function resultView() {
+        if (!result) return lessonsView();
+        var stars = '';
+        for (var i = 0; i < 3; i++) {
+            stars += '<span class="' + (i < result.stars ? 'sg-on' : 'sg-off') + '">⭐</span>';
+        }
+        var title = result.stars === 3 ? 'ممتاز! كل حاجة صح 🎉' : result.stars === 2 ? 'حلو أوي! 👏' : result.stars === 1 ? 'كويس، كملي كده 💪' : 'يلا نجرب تاني، إنتي هتعمليها أحسن 💛';
+        return '<div class="sg-screen"><div class="sg-result">' +
+            (result.stars >= 2 ? confetti(burst) : '') +
+            mascot(72) +
+            '<div class="sg-result-stars">' + stars + '</div>' +
+            '<h3>' + title + '</h3>' +
+            '<p class="sg-result-line">جبتي ' + result.correct + ' من ' + result.total + ' صح</p>' +
+            '<p class="sg-result-coins">🪙 +' + result.coins + ' عملة</p>' +
+            '<div class="sg-result-btns">' +
+            '<button type="button" class="sg-btn sg-btn-main" data-act="lessons">درس تاني</button>' +
+            '<button type="button" class="sg-btn sg-btn-ghost" data-act="shop">المتجر 🛍️</button>' +
+            '<button type="button" class="sg-btn sg-btn-ghost" data-act="home">الرئيسية</button>' +
+            '</div></div></div>';
+    }
+
+    function shopView() {
+        var p = save[pid];
+        var out = '<div class="sg-screen">' + bar('المتجر · معاك ' + p.coins + ' 🪙', 'home') + '<div class="sg-shop">';
+        SHOP.forEach(function (item) {
+            var count = p.items.filter(function (id) { return id === item.id; }).length;
+            var can = p.coins >= item.price;
+            out += '<div class="sg-shop-item">' +
+                '<div class="sg-shop-emoji">' + item.emoji + '</div>' +
+                '<div class="sg-shop-name">' + esc(item.name) + '</div>' +
+                '<div class="sg-shop-price">' + item.price + ' 🪙</div>' +
+                (count > 0 ? '<div class="sg-shop-own">عندك ' + count + '</div>' : '') +
+                '<button type="button" class="sg-btn ' + (can ? 'sg-btn-main' : 'sg-btn-ghost') + '" data-act="buy" data-id="' + item.id + '" data-price="' + item.price + '"' + (can ? '' : ' disabled') + '>' + (can ? 'اشتري' : 'مش كفاية') + '</button>' +
+                '</div>';
+        });
+        return out + '</div></div>';
+    }
+
+    function worldView() {
+        var p = save[pid];
+        var body;
+        if (!p.items.length) {
+            body = '<div class="sg-world-empty"><p>عالمك لسه فاضي 🌱</p><p class="sg-small">روحي المتجر واشتري أول حاجة</p>' +
+                '<button type="button" class="sg-btn sg-btn-main" data-act="shop">افتحي المتجر</button></div>';
+        } else {
+            var things = '<div class="sg-thing sg-thing-me"><span>' + gradeOf(pid).avatar + '</span><small>' + esc(p.name) + '</small></div>';
+            p.items.forEach(function (id) {
+                var item = null;
+                SHOP.forEach(function (s) { if (s.id === id) item = s; });
+                if (!item) return;
+                things += '<div class="sg-thing"><span>' + item.emoji + '</span><small>' + esc(item.name) + '</small></div>';
+            });
+            body = '<div class="sg-ground">' + things + '</div>';
+        }
+        return '<div class="sg-screen">' + bar('عالم ' + p.name, 'home') +
+            '<div class="sg-world"><div class="sg-sky"><span>☀️</span><span class="sg-cloud">☁️</span><span class="sg-cloud-2">☁️</span></div>' + body + '</div></div>';
+    }
+
+    function badgesView() {
+        var p = save[pid];
+        var out = '<div class="sg-screen">' + bar('الشارات · ' + p.badges.length + ' من ' + BADGES.length, 'home') + '<div class="sg-badges">';
+        BADGES.forEach(function (b) {
+            var has = p.badges.indexOf(b.id) !== -1;
+            out += '<div class="sg-badge' + (has ? ' sg-badge-on' : '') + '">' +
+                '<div class="sg-badge-emoji">' + (has ? b.emoji : '🔒') + '</div>' +
+                '<div class="sg-badge-name">' + esc(b.name) + '</div>' +
+                '<div class="sg-badge-hint">' + esc(b.hint) + '</div>' +
+                '</div>';
+        });
+        return out + '</div></div>';
+    }
+
+    function duelIntro() {
+        return '<div class="sg-screen">' + bar('تحدي الأختين', 'home') +
+            '<div class="sg-duel-intro">' +
+            '<div class="sg-duel-vs">' +
+            '<div><div class="sg-duel-avatar">' + GRADES[0].avatar + '</div><b>' + esc(save.g3.name) + '</b><small>الثالث الابتدائي</small></div>' +
+            '<div class="sg-vs">VS</div>' +
+            '<div><div class="sg-duel-avatar">' + GRADES[1].avatar + '</div><b>' + esc(save.g6.name) + '</b><small>السادس الابتدائي</small></div>' +
+            '</div>' +
+            '<ul class="sg-rules">' +
+            '<li>كل واحدة بتجاوب 3 أسئلة من منهج صفها.</li>' +
+            '<li>اللي تجيب صح أكتر بتاخد 15 عملة، والتانية بتاخد 5.</li>' +
+            '<li>لو النتيجة تعادل، الاتنين بياخدوا 10 عملات.</li>' +
+            '</ul>' +
+            '<button type="button" class="sg-btn sg-btn-main sg-btn-big" data-act="duelStart">يلا نبدأ التحدي 🤝</button>' +
+            '</div></div>';
+    }
+
+    function duelPlay() {
+        if (!duel) return duelIntro();
+        var q = duel.qs[duel.i];
+        var name = duel.turn === 'g3' ? save.g3.name : save.g6.name;
+        var avatar = duel.turn === 'g3' ? GRADES[0].avatar : GRADES[1].avatar;
+        var g3score = duel.turn === 'g3' ? duel.correct : (duel.g3 || 0);
+        var g6score = duel.turn === 'g6' ? duel.correct : 0;
+        var opts = q.options.map(function (option, index) {
+            var cls = 'sg-option';
+            if (duel.picked !== null) {
+                if (index === q.correct) cls += ' sg-option-right';
+                else if (index === duel.picked) cls += ' sg-option-wrong';
+            }
+            return '<button type="button" class="' + cls + '" data-act="duelAnswer" data-i="' + index + '"' + (duel.picked !== null ? ' disabled' : '') + '>' + esc(option) + '</button>';
+        }).join('');
+        var feedback = '';
+        if (duel.picked !== null) {
+            var ok = duel.picked === q.correct;
+            feedback = '<div class="sg-feedback ' + (ok ? 'sg-feedback-ok' : 'sg-feedback-no') + '">' +
+                (ok ? 'صح! 🎉' : 'قربت! الصح: <b>' + esc(q.options[q.correct]) + '</b>') + '</div>' +
+                '<button type="button" class="sg-btn sg-btn-main sg-btn-big" data-act="duelNext">' +
+                (duel.i + 1 < duel.qs.length ? 'السؤال اللي بعده ←' : duel.turn === 'g3' ? 'دور الأخت التانية 👉' : 'شوفي النتيجة 🏁') + '</button>';
+        }
+        return '<div class="sg-screen">' + bar('دور ' + name, 'home') +
+            '<div class="sg-duel-banner sg-duel-' + duel.turn + '">' +
+            '<span>' + avatar + ' ' + esc(name) + ' · سؤال ' + (duel.i + 1) + ' من ' + duel.qs.length + '</span>' +
+            '<span class="sg-duel-score">النتيجة: ' + esc(save.g3.name) + ' ' + g3score + ' - ' + g6score + ' ' + esc(save.g6.name) + '</span>' +
+            '</div>' +
+            '<div class="sg-question">' + (burst > 0 ? confetti(burst) : '') +
+            '<div class="sg-qtext">' + esc(q.q) + '</div>' +
+            '<div class="sg-options">' + opts + '</div>' + feedback +
+            '</div></div>';
+    }
+
+    function duelResultView() {
+        if (!duelScore) return duelIntro();
+        var tie = duelScore.g3 === duelScore.g6;
+        var winner = tie ? '' : duelScore.g3 > duelScore.g6 ? save.g3.name : save.g6.name;
+        return '<div class="sg-screen"><div class="sg-result">' +
+            confetti(burst) + mascot(72) +
+            '<div class="sg-result-stars"><span class="sg-on">' + (tie ? '🤝' : '🏆') + '</span></div>' +
+            '<h3>' + (tie ? 'تعادل! الاتنين أبطال 🤝' : esc(winner) + ' كسبت التحدي! 🎉') + '</h3>' +
+            '<p class="sg-result-line">' + esc(save.g3.name) + ': ' + duelScore.g3 + ' صح · ' + esc(save.g6.name) + ': ' + duelScore.g6 + ' صح</p>' +
+            '<p class="sg-result-coins">🪙 كل واحدة خدت عملاتها</p>' +
+            '<div class="sg-result-btns">' +
+            '<button type="button" class="sg-btn sg-btn-main" data-act="duelStart">تحدي تاني</button>' +
+            '<button type="button" class="sg-btn sg-btn-ghost" data-act="home">الرئيسية</button>' +
+            '</div></div></div>';
+    }
+
+    function screen() {
+        switch (view) {
+            case 'subjects': return subjectsView();
+            case 'lessons': return lessonsView();
+            case 'prep': return prepView();
+            case 'quiz': return quizView();
+            case 'result': return resultView();
+            case 'shop': return shopView();
+            case 'world': return worldView();
+            case 'badges': return badgesView();
+            case 'duel': return duelIntro();
+            case 'duelPlay': return duelPlay();
+            case 'duelResult': return duelResultView();
+            default: return homeView();
+        }
+    }
+
+    var app = document.getElementById('app');
+    function render() {
+        app.innerHTML = screen();
+        window.scrollTo(0, 0);
+    }
+
+    /* ---------- actions ---------- */
+    function startLesson(l) {
+        run = { pid: pid, lessonId: l.id, qs: l.questions.slice(), i: 0, picked: null, correct: 0, coins: 0 };
+        burst = 0;
+        view = 'quiz';
+    }
+
+    function finishLesson() {
+        var ratio = run.correct / run.qs.length;
+        var stars = ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : ratio >= 0.5 ? 1 : 0;
+        var prev = save[run.pid].stars[run.lessonId] || 0;
+        var bonus = stars > prev ? 15 + (stars === 3 ? 5 : 0) : 0;
+        var pidDone = run.pid;
+        change(pidDone, function (p) {
+            p.coins += bonus;
+            p.stars[run.lessonId] = Math.max(prev, stars);
+            return withBadges(touchDay(p), pidDone);
+        });
+        result = { pid: pidDone, stars: stars, correct: run.correct, total: run.qs.length, coins: run.coins + bonus };
+        run = null;
+        view = 'result';
+        if (stars >= 2) burst++;
+        play(stars >= 2 ? 'win' : 'coin');
+    }
+
+    function answer(choice) {
+        if (!run || run.picked !== null) return;
+        var q = run.qs[run.i];
+        var ok = choice === q.correct;
+        play(ok ? 'ok' : 'no');
+        if (ok) burst++;
+        run.picked = choice;
+        if (ok) {
+            run.correct++;
+            run.coins += 2;
+        }
+        var gained = ok ? 2 : 0;
+        var id = run.pid;
+        change(id, function (p) {
+            p.coins += gained;
+            p.answered++;
+            if (ok) p.correct++;
+            return withBadges(p, id);
+        });
+        render();
+    }
+
+    function duelAnswer(choice) {
+        if (!duel || duel.picked !== null) return;
+        var q = duel.qs[duel.i];
+        var ok = choice === q.correct;
+        play(ok ? 'ok' : 'no');
+        if (ok) burst++;
+        duel.picked = choice;
+        if (ok) duel.correct++;
+        render();
+    }
+
+    function duelNext() {
+        if (!duel) return;
+        if (duel.i + 1 < duel.qs.length) {
+            duel.i++;
+            duel.picked = null;
+            render();
+            return;
+        }
+        if (duel.turn === 'g3') {
+            duel = { turn: 'g6', qs: randomQs('g6', 3), i: 0, picked: null, correct: 0, g3: duel.correct, g6: null };
+            burst = 0;
+            render();
+            return;
+        }
+        var scores = { g3: duel.g3 || 0, g6: duel.correct };
+        var tie = scores.g3 === scores.g6;
+        ['g3', 'g6'].forEach(function (id) {
+            var reward = tie ? 10 : (scores.g3 > scores.g6 ? (id === 'g3' ? 15 : 5) : (id === 'g6' ? 15 : 5));
+            change(id, function (p) {
+                p.coins += reward;
+                p.duels++;
+                return withBadges(touchDay(p), id);
+            });
+        });
+        duelScore = scores;
+        duel = null;
+        burst++;
+        view = 'duelResult';
+        play('win');
+        render();
+    }
+
+    document.addEventListener('click', function (event) {
+        var el = event.target.closest ? event.target.closest('[data-act]') : null;
+        if (!el) return;
+        var act = el.getAttribute('data-act');
+        if (act === 'profile') {
+            pid = el.getAttribute('data-pid');
+            view = 'subjects';
+        } else if (act === 'home') {
+            view = 'home';
+        } else if (act === 'subjects') {
+            view = 'subjects';
+        } else if (act === 'subject') {
+            subjectId = el.getAttribute('data-sid');
+            view = 'lessons';
+        } else if (act === 'lesson') {
+            lessonId = el.getAttribute('data-lid');
+            view = 'prep';
+        } else if (act === 'start') {
+            var l = currentLesson();
+            if (l) startLesson(l);
+        } else if (act === 'answer') {
+            answer(parseInt(el.getAttribute('data-i'), 10));
+            return;
+        } else if (act === 'next') {
+            if (!run) return;
+            if (run.i + 1 < run.qs.length) {
+                run.i++;
+                run.picked = null;
+                burst = 0;
+            } else {
+                finishLesson();
+            }
+        } else if (act === 'lessons') {
+            view = 'lessons';
+        } else if (act === 'shop') {
+            view = 'shop';
+        } else if (act === 'world') {
+            view = 'world';
+        } else if (act === 'badges') {
+            view = 'badges';
+        } else if (act === 'buy') {
+            var itemId = el.getAttribute('data-id');
+            var price = parseInt(el.getAttribute('data-price'), 10);
+            if (save[pid].coins < price) return;
+            play('coin');
+            change(pid, function (p) {
+                p.coins -= price;
+                p.items.push(itemId);
+                return withBadges(p, pid);
+            });
+        } else if (act === 'gift') {
+            var today = dayKey();
+            if (save[pid].lastGift === today) return;
+            play('coin');
+            change(pid, function (p) {
+                p.coins += 10;
+                p.lastGift = today;
+                return withBadges(touchDay(p), pid);
+            });
+        } else if (act === 'sound') {
+            save.sound = !save.sound;
+            persist();
+        } else if (act === 'duel') {
+            view = 'duel';
+        } else if (act === 'duelStart') {
+            duelScore = null;
+            duel = { turn: 'g3', qs: randomQs('g3', 3), i: 0, picked: null, correct: 0, g3: null, g6: null };
+            burst = 0;
+            view = 'duelPlay';
+        } else if (act === 'duelAnswer') {
+            duelAnswer(parseInt(el.getAttribute('data-i'), 10));
+            return;
+        } else if (act === 'duelNext') {
+            duelNext();
+            return;
+        }
+        render();
+    });
+
+    document.addEventListener('input', function (event) {
+        var el = event.target;
+        if (!el || !el.getAttribute || !el.getAttribute('data-name')) return;
+        var id = el.getAttribute('data-name');
+        save[id].name = el.value.slice(0, 12);
+        persist();
+    });
+
+    render();
+})();
+
+</script>
+<script>
+(function () {
+    var card = document.getElementById('installCard');
+    var btn = document.getElementById('installBtn');
+    var help = document.getElementById('installHelp');
+    var steps = document.getElementById('installSteps');
+    var deferred = null;
+
+    function standalone() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }
+    function isIOS() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+    function showHelp() {
+        var items = isIOS()
+            ? ['افتحي الصفحة في سفاري (مش جوه تطبيق تاني).', 'دوسي على زرار المشاركة (المربع اللي فيه سهم طالع).', 'اختاري "إضافة إلى الشاشة الرئيسية" وبعدين "إضافة".']
+            : ['افتحي الصفحة في كروم.', 'دوسي على النقط التلاتة (⋮) فوق على اليمين.', 'اختاري "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".'];
+        steps.innerHTML = items.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+        card.hidden = true;
+        help.hidden = false;
+    }
+
+    window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        deferred = event;
+        if (standalone()) return;
+        card.hidden = false;
+        help.hidden = true;
+    });
+
+    btn.addEventListener('click', function () {
+        if (!deferred) { showHelp(); return; }
+        deferred.prompt();
+        deferred.userChoice.then(function (choice) {
+            if (choice && choice.outcome === 'accepted') {
+                card.hidden = true;
+            } else {
+                card.hidden = true;
+            }
+            deferred = null;
+        });
+    });
+
+    window.addEventListener('appinstalled', function () { card.hidden = true; help.hidden = true; });
+
+    if (standalone()) {
+        card.hidden = true;
+        help.hidden = true;
+    } else {
+        setTimeout(function () {
+            if (!deferred && !standalone()) showHelp();
+        }, 1800);
+    }
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('sw.js').catch(function () {});
+        });
+    }
+})();
+</script>
+</body>
+</html>
