@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://albarakacompany92-ops.github.io/figi-shipping-and-logistics/sitemap.xml
