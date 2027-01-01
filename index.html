@@ -2473,7 +2473,7 @@ html[dir=rtl] .fld select{background-position:left 14px center;padding-inline:14
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload)
       }).then(function (r) { return r.json().catch(function () { return {}; }); })
-        .then(function (j) { done(!!(j && j.success)); })
+        .then(function (j) { done(!!(j && (j.ok || j.success))); })
         .catch(function () { done(false); });
     } catch (e) { done(false); }
   }
